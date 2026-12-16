@@ -1,0 +1,302 @@
+.drawing-tools .view-actions {
+  gap: 4px;
+}
+.view-actions button {
+  color: var(--muted);
+}
+.view-actions .expand {
+  margin-left: 4px;
+}
+.canvas {
+  display: block;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--wire) transparent;
+  overscroll-behavior: contain;
+}
+.canvas .world {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.canvas.magnified .world {
+  height: 155%;
+  width: 155%;
+}
+.player:not(.is-playing) .edge.hot {
+  animation-play-state: paused;
+}
+.canvas .world > svg {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  overflow: visible;
+}
+.canvas svg text {
+  fill: var(--ink);
+  text-anchor: middle;
+  dominant-baseline: central;
+  font-variant-numeric: tabular-nums;
+}
+.canvas .muted,
+.canvas .muted text {
+  fill: var(--muted);
+}
+.canvas .axis-hot {
+  fill: var(--amber);
+  font-weight: 700;
+}
+.canvas .axis {
+  stroke: var(--wire);
+  stroke-width: 1.2;
+  fill: none;
+}
+.graph-view .edge {
+  stroke: var(--wire);
+  stroke-width: 2.55;
+  fill: none;
+  transition: stroke 0.28s;
+}
+.graph-view .edge.done {
+  stroke: var(--purple);
+  stroke-width: 3.7;
+}
+.graph-view .edge.hot {
+  stroke: var(--orange);
+  stroke-width: 3.5;
+  stroke-dasharray: 8 5;
+  animation: march 1.3s linear infinite;
+}
+@keyframes march {
+  to {
+    stroke-dashoffset: -26;
+  }
+}
+.weight rect {
+  fill: var(--panel);
+  stroke: var(--border);
+  stroke-width: 1;
+}
+.graph-view .weight text {
+  font-weight: 610;
+  font-size: 15px;
+  fill: var(--body);
+}
+.weight.done rect {
+  fill: var(--soft);
+  stroke: var(--soft);
+}
+.weight.hot rect {
+  fill: var(--orange-bg);
+  stroke: var(--orange-bg);
+}
+.graph-view .weight.done text {
+  fill: var(--deep);
+}
+.graph-view .weight.hot text {
+  fill: var(--amber);
+}
+.vertex {
+  cursor: grab;
+  touch-action: none;
+}
+.vertex:active {
+  cursor: grabbing;
+}
+.node {
+  fill: var(--panel);
+  stroke: var(--idle);
+  stroke-width: 2.4;
+  filter: drop-shadow(0 2px 2px #3b45620b);
+  transition:
+    fill 0.22s,
+    stroke 0.22s;
+}
+.vertex:hover .node {
+  stroke-width: 3.8;
+}
+.vertex.done .node {
+  fill: var(--purple);
+  stroke: var(--purple);
+  filter: drop-shadow(0 3px 4px #7850f82e);
+}
+.vertex.hot .node {
+  fill: var(--orange);
+  stroke: var(--orange);
+}
+.vertex.mark .node {
+  fill: var(--mint);
+  stroke: var(--green);
+}
+.vertex .halo {
+  fill: var(--orange);
+  fill-opacity: 0.18;
+  stroke: var(--orange);
+  stroke-opacity: 0.2;
+}
+.graph-view .vertex text {
+  font-size: 20.5px;
+  font-weight: 650;
+  pointer-events: none;
+  fill: var(--body);
+}
+.graph-view .vertex:is(.done, .hot) text {
+  fill: white;
+}
+.graph-view .vertex.mark text {
+  fill: var(--teal);
+}
+.vertex.base .origin {
+  fill: var(--soft);
+  stroke: var(--purple);
+  stroke-width: 3;
+}
+.vertex.base .destination {
+  stroke: var(--green);
+  fill: var(--mint);
+}
+.graph-view .pin text {
+  font-size: 13px;
+  font-weight: 620;
+}
+.graph-view .pin.start text {
+  fill: var(--deep);
+}
+.graph-view .pin.target text {
+  fill: var(--teal);
+}
+.pin.start rect {
+  fill: var(--soft);
+}
+.pin.target rect {
+  fill: var(--mint);
+}
+.bar rect {
+  fill: #b4c3fa;
+  transition: all 0.24s;
+}
+.bar.hot rect {
+  fill: var(--orange);
+}
+.bar.done rect {
+  fill: var(--purple);
+}
+.bar.mark rect {
+  fill: var(--green);
+}
+.bar rect.aux {
+  fill: var(--tint);
+  stroke: var(--border);
+}
+.canvas .bar .aux + text {
+  fill: var(--deep);
+  font-weight: 650;
+}
+.grid-view,
+.network-view,
+.signal-view {
+  font-size: 16px;
+  font-weight: 550;
+}
+.dp-cell rect {
+  fill: var(--subtle);
+  stroke: var(--border);
+}
+.dp-cell.done rect {
+  fill: var(--soft);
+  stroke: color-mix(in srgb, var(--purple) 25%, var(--panel));
+}
+.dp-cell.mark rect {
+  fill: var(--mint);
+  stroke: var(--green);
+  stroke-width: 1.7;
+}
+.dp-cell.hot rect {
+  fill: var(--orange);
+  stroke: var(--orange);
+}
+.dp-cell.path rect {
+  fill: var(--purple);
+  stroke: var(--purple);
+}
+.canvas .dp-cell.base text {
+  fill: var(--light);
+}
+.canvas .dp-cell.done text {
+  fill: var(--deep);
+}
+.canvas .dp-cell.mark text {
+  fill: var(--teal);
+}
+.canvas .dp-cell:is(.hot, .path) text {
+  fill: white;
+}
+@media (max-width: 665px) {
+  .drawing-tools .view-actions {
+    gap: 0;
+  }
+  .view-actions .expand {
+    margin-left: 2px;
+  }
+  .drawing-tools > div:first-child {
+    min-width: 0;
+  }
+  .draw-title {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    display: block;
+    font-size: 11px;
+  }
+  .canvas.magnified .world {
+    width: 200%;
+    height: max(100%, 95vw);
+  }
+  .canvas .bars-view .bar text:not(.muted),
+  .canvas .signal-view text,
+  .canvas .plane > g:not(.muted) text {
+    font-size: 22px;
+  }
+  .canvas .bars-view .muted,
+  .canvas .plane .muted text {
+    font-size: 17px;
+  }
+  .canvas .grid-view .dp-cell text {
+    font-size: 22px;
+  }
+  .canvas .network-view .dp-cell text {
+    font-size: 18px;
+  }
+  .canvas .network-view .dp-cell text[font-size='12'] {
+    font-size: 13px;
+  }
+  .expanded .workspace {
+    flex: 0 1 100%;
+    min-height: 0;
+  }
+  .expanded .panel.player {
+    min-height: 324px;
+    max-height: min(62dvh, 120vw);
+  }
+  .expanded .focus-description {
+    flex: 1;
+    line-height: 1.7;
+  }
+  .focus-description .table-box {
+    margin-top: 12px;
+  }
+  .point-picker span {
+    gap: 2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

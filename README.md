@@ -1,0 +1,61 @@
+# AlgoLens 算法实验室
+
+[打开网站](https://liyunray.github.io/algolens/) · [贡献指南](CONTRIBUTING.md) · [报告问题](https://github.com/LiYunRay/algolens/issues/new/choose) · [检查与部署](https://github.com/LiYunRay/algolens/actions/workflows/pages.yml)
+
+每一步都对应一张图、一段中文解释、一份变量表和一行高亮伪代码。先预测下一步，再单步验证。修改输入后，可以把同一组数据交给另一种算法，比较它们为什么做出不同的选择。
+
+## 从一个问题开始
+
+**经过的边最少，路线就最短吗？** 打开 [Dijkstra](https://liyunray.github.io/algolens/#/dijkstra)，在「自定义数据」中输入下列三条边。保持 A 为起点、C 为终点。
+
+```text
+A B 1
+B C 1
+A C 9
+```
+
+按 End 查看结果。Dijkstra 经过 B，总权重为 2。点击图论算法，换成广度优先搜索，同一张图会保留。广度优先搜索第一次发现 C 时走的是 A–C，它只需要一条边。试着把 A–C 的权重改为 1，预测哪一种算法的选择会变化。
+
+## 算法目录
+
+| 主题 | 可交互的例子 |
+| --- | --- |
+| 排序算法 | [冒泡](https://liyunray.github.io/algolens/#/bubble-sort)、[选择](https://liyunray.github.io/algolens/#/selection-sort)、[插入](https://liyunray.github.io/algolens/#/insertion-sort)、[归并](https://liyunray.github.io/algolens/#/merge-sort)、[快速排序](https://liyunray.github.io/algolens/#/quick-sort) |
+| 动态规划 | [最长递增子序列](https://liyunray.github.io/algolens/#/lis)、[最长公共子序列](https://liyunray.github.io/algolens/#/lcs)、[0/1 背包](https://liyunray.github.io/algolens/#/knapsack) |
+| 傅里叶变换 | [DFT](https://liyunray.github.io/algolens/#/dft)、[基 2 FFT](https://liyunray.github.io/algolens/#/fft)、[FFT 多项式乘法](https://liyunray.github.io/algolens/#/convolution) |
+| 图论算法 | [BFS](https://liyunray.github.io/algolens/#/bfs)、[DFS](https://liyunray.github.io/algolens/#/dfs)、[Dijkstra](https://liyunray.github.io/algolens/#/dijkstra)、[Kruskal](https://liyunray.github.io/algolens/#/kruskal) |
+| 计算几何 | [Andrew 单调链](https://liyunray.github.io/algolens/#/andrew)、[Jarvis 礼品包装法](https://liyunray.github.io/algolens/#/jarvis) |
+
+## 如何使用
+
+- 点击分类或当前算法标题选择算法。按 `/` 搜索，可用 BFS、LCS、FFT 等缩写。
+- 按空格播放或暂停，按左右方向键单步回放。拖动进度条可以定位到任意一步，Home 和 End 分别跳到开头和末尾。
+- 拖动图的顶点只会改变布局。画布放大后可滚动查看局部，按 F 进入专注模式，按 Esc 退出。
+- 「算法原理」提供推导、复杂度和可动手验证的问题。「学习路径」记录已答对的小测验。
+- 「分享」复制当前算法、输入、图的起终点与步号。例如 [Dijkstra 第 15 步](https://liyunray.github.io/algolens/#/dijkstra?step=15)。拖动后的坐标、缩放比例和主题是本地显示设置。
+- 数据在浏览器内计算。自定义数据会出现在地址的 # 片段和分享链接中，请勿输入私人信息。学习记录和主题保存在本浏览器中，清除站点数据会重置它们。
+
+## 本地开发
+
+使用 Node.js 24 和 npm。在仓库根目录执行以下命令。
+
+```sh
+npm ci
+npm run dev
+```
+
+`npm test` 运行算法与界面测试。`npm run check` 还会做类型检查并生成生产构建。`npm run preview` 可在构建后预览静态站点。
+
+项目使用 TypeScript、React 和 SVG。构建产物在 `dist/`，无需服务端、数据库、密钥或第三方在线字体。采用相对资源路径和散列路由，以便部署在子目录下。
+
+## 维护与扩展
+
+从 [可运行的最小示例](examples/running-max.ts) 开始。新模块默认导出算法定义后，会被自动加入算法选择器、搜索和学习路径。详见 [贡献指南](CONTRIBUTING.md)。
+
+[GitHub Actions 工作流](.github/workflows/pages.yml) 会检查发往 main 的 Pull Request。main 更新且检查通过后，自动将静态站点发布到 GitHub Pages。Fork 后可在仓库 Settings → Pages 中选择 GitHub Actions，按需调整站点与源码地址。
+
+算法复杂度指普通实现，不包含保存和显示历史步骤的开销。为了能逐步回退，演示使用小规模输入。当前图为非负权无向简单图，最多 8 个顶点、16 条边。FFT 使用 2、4 或 8 个实数样本。编辑器列出各模块的具体范围。
+
+## 许可
+
+本项目使用 [MIT 许可证](LICENSE)。随站点分发的字体、图标和运行时依赖保留各自的[许可声明](public/third-party-notices.txt)。
