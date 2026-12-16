@@ -16,6 +16,12 @@ A C 9
 
 按 End 查看结果。Dijkstra 经过 B，总权重为 2。点击图论算法，换成广度优先搜索，同一张图会保留。广度优先搜索第一次发现 C 时走的是 A–C，它只需要一条边。试着把 A–C 的权重改为 1，预测哪一种算法的选择会变化。
 
+## 再做三个实验
+
+- **出过队的顶点还要再入队吗？** 打开 [SPFA](https://liyunray.github.io/algolens/#/spfa)，跟踪 B 两次出队时的距离。在「自定义数据」载入「可达负环」，观察标红的环，再把起点改成 D。
+- **撤回流量为什么能让总流量变大？** 打开 [Edmonds-Karp 第 11 步](https://liyunray.github.io/algolens/#/edmonds-karp?step=11)，切换到「残量图」。D → B 最多能退回 2，但整条路的瓶颈是 1。前进两步，确认总流量从 3 增至 4。切换到 Dinic，比较到达相同最大流需要几轮 BFS。
+- **四个叉积全是零，线段一定相交吗？** 打开 [线段相交判定](https://liyunray.github.io/algolens/#/segment-intersection)，分别选「共线重叠」和「共线分离」，按 End 查看交集。再拖动端点，试着让它们只接触一个点。
+
 ## 算法目录
 
 | 主题 | 可交互的例子 |
@@ -23,16 +29,19 @@ A C 9
 | 排序算法 | [冒泡](https://liyunray.github.io/algolens/#/bubble-sort)、[选择](https://liyunray.github.io/algolens/#/selection-sort)、[插入](https://liyunray.github.io/algolens/#/insertion-sort)、[归并](https://liyunray.github.io/algolens/#/merge-sort)、[快速排序](https://liyunray.github.io/algolens/#/quick-sort) |
 | 动态规划 | [最长递增子序列](https://liyunray.github.io/algolens/#/lis)、[最长公共子序列](https://liyunray.github.io/algolens/#/lcs)、[0/1 背包](https://liyunray.github.io/algolens/#/knapsack) |
 | 傅里叶变换 | [DFT](https://liyunray.github.io/algolens/#/dft)、[基 2 FFT](https://liyunray.github.io/algolens/#/fft)、[FFT 多项式乘法](https://liyunray.github.io/algolens/#/convolution) |
-| 图论算法 | [BFS](https://liyunray.github.io/algolens/#/bfs)、[DFS](https://liyunray.github.io/algolens/#/dfs)、[Dijkstra](https://liyunray.github.io/algolens/#/dijkstra)、[Kruskal](https://liyunray.github.io/algolens/#/kruskal) |
-| 计算几何 | [Andrew 单调链](https://liyunray.github.io/algolens/#/andrew)、[Jarvis 礼品包装法](https://liyunray.github.io/algolens/#/jarvis) |
+| 图论算法 | [BFS](https://liyunray.github.io/algolens/#/bfs)、[DFS](https://liyunray.github.io/algolens/#/dfs)、[Dijkstra](https://liyunray.github.io/algolens/#/dijkstra)、[SPFA](https://liyunray.github.io/algolens/#/spfa)、[Kruskal](https://liyunray.github.io/algolens/#/kruskal) |
+| 网络流 | [Edmonds-Karp 最大流](https://liyunray.github.io/algolens/#/edmonds-karp)、[Dinic 最大流](https://liyunray.github.io/algolens/#/dinic) |
+| 几何判定 | [三点共线](https://liyunray.github.io/algolens/#/collinear)、[点在线段上](https://liyunray.github.io/algolens/#/point-on-segment)、[线段相交](https://liyunray.github.io/algolens/#/segment-intersection) |
+| 凸包 | [Andrew 单调链](https://liyunray.github.io/algolens/#/andrew)、[Jarvis 礼品包装法](https://liyunray.github.io/algolens/#/jarvis) |
 
 ## 如何使用
 
 - 点击分类或当前算法标题选择算法。按 `/` 搜索，可用 BFS、LCS、FFT 等缩写。
 - 按空格播放或暂停，按左右方向键单步回放。拖动进度条可以定位到任意一步，Home 和 End 分别跳到开头和末尾。
 - 拖动图的顶点只会改变布局。画布放大后可滚动查看局部，按 F 进入专注模式，按 Esc 退出。
+- 在几何判定中，拖动端点或坐标标签会修改输入，实时显示末步结论。也可以用 Tab 聚焦某个点，用方向键按整数步长微调，按 Esc 取消选中。点重合时可分别拖动各自的标签。按 Home 可重看推导。
 - 「算法原理」提供推导、复杂度和可动手验证的问题。「学习路径」记录已答对的小测验。
-- 「分享」复制当前算法、输入、图的起终点与步号。例如 [Dijkstra 第 15 步](https://liyunray.github.io/algolens/#/dijkstra?step=15)。拖动后的坐标、缩放比例和主题是本地显示设置。
+- 「分享」复制当前算法、输入、图的起终点与步号。例如 [Dijkstra 第 15 步](https://liyunray.github.io/algolens/#/dijkstra?step=15)。分享会带上几何判定的坐标。图论顶点布局、流量图与残量图的切换、缩放比例和主题只影响本地显示。
 - 数据在浏览器内计算。自定义数据会出现在地址的 # 片段和分享链接中，请勿输入私人信息。学习记录和主题保存在本浏览器中，清除站点数据会重置它们。
 
 ## 本地开发
@@ -54,7 +63,12 @@ npm run dev
 
 [GitHub Actions 工作流](.github/workflows/pages.yml) 会检查发往 main 的 Pull Request。main 更新且检查通过后，自动将静态站点发布到 GitHub Pages。Fork 后可在仓库 Settings → Pages 中选择 GitHub Actions，按需调整站点与源码地址。
 
-算法复杂度指普通实现，不包含保存和显示历史步骤的开销。为了能逐步回退，演示使用小规模输入。当前图为非负权无向简单图，最多 8 个顶点、16 条边。FFT 使用 2、4 或 8 个实数样本。编辑器列出各模块的具体范围。
+算法复杂度指普通实现，不包含保存和显示历史步骤的开销。为了能逐步回退，演示使用小规模输入。编辑器列出各模块的具体范围。
+
+- 图论最多 8 个顶点、16 条边。原有遍历、Dijkstra 和 Kruskal 使用非负权无向简单图。SPFA 使用有向图，允许 −99 到 99 的整数边权，发现起点可达的负环即停止。
+- 最大流的每一行表示一条有向边，容量为 0 到 99 的整数。允许双向边，不支持自环或同方向重边。源点与汇点必须不同。
+- 三种几何判定使用 −100 到 100 的整数坐标，允许点重合。判定采用整数叉积和区间检查，交点坐标显示至多两位小数。
+- FFT 使用 2、4 或 8 个实数样本。
 
 ## 许可
 

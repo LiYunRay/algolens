@@ -126,6 +126,176 @@ describe('navigation and synchronization', () => {
     checkFrame()
   })
 })
+describe('directed network and geometry interaction', () => {
+  it('switches flow views at the same step, including a reverse arc, then swaps endpoints', () => {
+    render(<App />)
+    select('edmonds-karp')
+    const trace = readSession(location.hash)
+    const rev = trace.steps.findIndex(
+      (s) => s.scene.kind === 'graph' && s.scene.flow?.path.some((a) => a.reverse),
+    )
+    seek(rev + 1)
+    checkFrame()
+    expect(document.querySelectorAll('.directed .edge.hot.back')).toHaveLength(1)
+    click('残量图')
+    expect(position()).toBe(rev + 1)
+    expect(document.querySelectorAll('.directed .edge.hot.back')).toHaveLength(1)
+    click('流量图')
+    key('End')
+    checkFrame()
+    expect(document.querySelectorAll('.directed .edge.alert')).toHaveLength(2)
+    click('交换源点与汇点')
+    expect(position()).toBe(1)
+    expect((screen.getByLabelText('源点') as HTMLSelectElement).value).toBe('5')
+    key('End')
+    checkFrame()
+    expect(document.querySelector('.flow-info b')?.textContent).toBe('0')
+    select('dinic')
+    checkFrame()
+    expect((screen.getByLabelText('汇点') as HTMLSelectElement).value).toBe('0')
+  })
+  it('separates the available reverse capacity from the actual cancellation', () => {
+    render(<App />)
+    select('edmonds-karp')
+    seek(11)
+    expect(document.querySelectorAll('.vertex .level')).toHaveLength(6)
+    expect(screen.getByText('可退2')).toBeTruthy()
+    click('下一步')
+    expect(screen.getByText('退1')).toBeTruthy()
+    click('下一步')
+    expect(document.querySelector('.flow-info b')?.textContent).toBe('4')
+    expect(document.querySelector('.directed .edge.back')).toBeNull()
+    key('End')
+    expect(screen.getByText('源点侧')).toBeTruthy()
+    expect(document.querySelectorAll('.vertex .level')).toHaveLength(0)
+    click('残量图')
+    expect(screen.getByText('源点侧')).toBeTruthy()
+    expect(document.querySelectorAll('.vertex.done')).toHaveLength(4)
+  })
+  it('resets endpoints for teaching examples and keeps them for manual edits', () => {
+    render(<App />)
+    select('spfa')
+    fireEvent.change(screen.getByLabelText('起点'), { target: { value: '3' } })
+    click('自定义数据')
+    click('可达负环')
+    click('应用数据')
+    expect((screen.getByLabelText('起点') as HTMLSelectElement).value).toBe('0')
+    key('End')
+    expect(document.querySelector('.explain h3')?.textContent).toContain('可达负环')
+    fireEvent.change(screen.getByLabelText('起点'), { target: { value: '3' } })
+    click('自定义数据')
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'A B 1\nB C 3\nD A -3' } })
+    click('应用数据')
+    expect((screen.getByLabelText('起点') as HTMLSelectElement).value).toBe('3')
+    select('dinic')
+    click('交换源点与汇点')
+    click('自定义数据')
+    click('零容量阻断')
+    click('应用数据')
+    expect((screen.getByLabelText('源点') as HTMLSelectElement).value).toBe('0')
+    expect((screen.getByLabelText('汇点') as HTMLSelectElement).value).toBe('3')
+    key('End')
+    expect(document.querySelector('.flow-info b')?.textContent).toBe('0')
+  })
+  it('finds both maximum flow methods by their shared Chinese keyword', () => {
+    render(<App />)
+    click('搜索算法')
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: '网络流' } })
+    const results = within(screen.getByRole('dialog'))
+    expect(results.getByText('Edmonds-Karp 最大流')).toBeTruthy()
+    fireEvent.click(results.getByText('Dinic 最大流'))
+    checkFrame()
+    expect(readSession(location.hash).algo.id).toBe('dinic')
+  })
+  it('loads and steps back from a reachable negative cycle without leaking state', () => {
+    render(<App />)
+    select('spfa')
+    click('自定义数据')
+    click('可达负环')
+    click('应用数据')
+    key('End')
+    checkFrame()
+    expect(document.querySelectorAll('.directed .edge.alert')).toHaveLength(2)
+    click('上一步')
+    checkFrame()
+    expect(document.querySelectorAll('.directed .edge.alert')).toHaveLength(0)
+    click('回到开头')
+    expect(document.querySelector('.queue-strip b')?.textContent).toBe('A')
+  })
+  it('captures a drag as one history entry, including the final released coordinate', () => {
+    render(<App />)
+    select('segment-intersection')
+    click('播放')
+    const target = screen.getByLabelText('点 D (6, -4)')
+    const svg = target.closest('svg')!
+    // jsdom has no SVG screen transform. Use a 1:1 viewport and derive
+    // the release position from the rendered location of point B.
+    const readPoint = (el: Element) => {
+      const dot = el.querySelector('.handle')!
+      return {
+        clientX: Number(dot.getAttribute('cx')),
+        clientY: Number(dot.getAttribute('cy')),
+        pointerId: 42,
+        button: 0,
+      }
+    }
+    const start = readPoint(target)
+    const last = readPoint(screen.getByLabelText('点 B (8, 3)'))
+    Object.defineProperty(svg, 'getScreenCTM', { value: () => ({ inverse: () => ({}) }) })
+    Object.defineProperty(target, 'setPointerCapture', { value: vi.fn() })
+    vi.stubGlobal(
+      'DOMPoint',
+      class {
+        constructor(
+          public x: number,
+          public y: number,
+        ) {}
+        matrixTransform() {
+          return this
+        }
+      },
+    )
+    const push = vi.spyOn(history, 'pushState')
+    try {
+      fireEvent.pointerDown(target, start)
+      fireEvent.pointerMove(svg, { ...start, clientX: start.clientX - 75 })
+      fireEvent.pointerMove(svg, { ...start, clientX: start.clientX - 120 })
+      expect(screen.getByRole('button', { name: '重新播放' })).toBeTruthy()
+      expect(push).not.toHaveBeenCalled()
+      fireEvent.pointerUp(svg, last)
+      expect(push).toHaveBeenCalledTimes(1)
+      expect(screen.getByLabelText('点 D (8, 3)')).toBeTruthy()
+      expect(document.querySelector('.result-label')?.textContent).toBe('单点接触')
+      expect(readSession(location.hash).index).toBe(position() - 1)
+      checkFrame()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+  it('changes a predicate by keyboard without stepping the player and preserves the edited points', () => {
+    render(<App />)
+    select('collinear')
+    key('End')
+    expect(document.querySelector('.result-label')?.textContent).toBe('三点共线')
+    fireEvent.keyDown(screen.getByLabelText('点 C (2, 1)'), { key: 'ArrowUp' })
+    checkFrame()
+    expect(document.querySelector('.result-label')?.textContent).toBe('三点不共线')
+    expect(readSession(location.hash).values.data).toContain('2 2')
+    select('point-on-segment')
+    expect(readSession(location.hash).values.data).toContain('2 2')
+    select('segment-intersection')
+    fireEvent.change(screen.getByLabelText('几何示例'), { target: { value: '2' } })
+    expect(position()).toBe(1)
+    key('End')
+    checkFrame()
+    expect(document.querySelector('.result-label')?.textContent).toBe('共线重叠')
+    expect(document.querySelectorAll('.hit')).toHaveLength(2)
+    click('上一步')
+    expect(document.querySelectorAll('.hit')).toHaveLength(0)
+    expect(document.querySelector('.explain h3')?.textContent).toContain('逐个检查端点')
+    checkFrame()
+  })
+})
 describe('transport controls', () => {
   it('stops the timer when changing lesson, seeking, pausing, opening a modal or switching tabs', () => {
     vi.useFakeTimers()

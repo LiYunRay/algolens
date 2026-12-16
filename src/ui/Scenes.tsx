@@ -10,6 +10,7 @@ import {
   type Scene,
   type SignalScene,
 } from '../core/model'
+import { PredicateView } from './PredicateView'
 import { GraphView } from './GraphView'
 
 function Bars({ scene: s }: { scene: BarScene }) {
@@ -308,10 +309,20 @@ function Plane({ scene: s }: { scene: GeometryScene }) {
   )
 }
 
-export function SceneView({ scene }: { scene: Scene }) {
+export function SceneView({
+  scene,
+  residual,
+  editPoints,
+}: {
+  scene: Scene
+  residual: boolean
+  editPoints: (points: Point[], final: boolean) => void
+}) {
   switch (scene.kind) {
     case 'graph':
-      return <GraphView scene={scene} />
+      return <GraphView scene={scene} residual={residual} />
+    case 'predicate':
+      return <PredicateView scene={scene} edit={editPoints} />
     case 'bars':
       return <Bars scene={scene} />
     case 'grid':
@@ -325,23 +336,37 @@ export function SceneView({ scene }: { scene: Scene }) {
   }
 }
 
-export function Legend({ scene: s }: { scene: Scene }) {
+export function Legend({ scene: s, residual }: { scene: Scene; residual: boolean }) {
   const labels: Record<string, string> =
-    s.kind === 'graph'
-      ? s.mode === 'tree'
-        ? { base: '未连接', done: '已连接', line: '已选边', hot: '检查中' }
-        : s.mode === 'traversal'
-          ? { base: '未访问', mark: '等待处理', done: '已访问', hot: '当前顶点' }
-          : { base: '未确定', done: '已确定', hot: '当前顶点', line: '最短路径' }
-      : s.kind === 'bars'
-        ? { base: '未处理', hot: '当前操作', mark: '关注区间', done: '已确定' }
-        : s.kind === 'grid'
-          ? { base: '待计算', done: '已计算', mark: '依赖状态', hot: '当前状态' }
-          : s.kind === 'signal'
-            ? { done: '输入采样', hot: '当前计算', mark: '频率幅值' }
-            : s.kind === 'points'
-              ? { idle: '原始点', hot: '当前点', line: '凸包边', orangeLine: '候选边' }
-              : { base: '待计算', done: '已计算', hot: '当前运算' }
+    s.kind === 'predicate'
+      ? s.mode === 'segments'
+        ? { line: '线段 AB', tealLine: '线段 CD', hot: '交集' }
+        : { line: '线段 AB', hot: '点 C', dash: '辅助线' }
+      : s.kind === 'graph'
+        ? s.mode === 'spfa'
+          ? { mark: '队列中', hot: '当前顶点', line: '前驱边', warn: '负环' }
+          : s.mode === 'flow'
+            ? s.flow?.cut
+              ? residual
+                ? { done: '源点侧', neutralLine: '正向残量', tealLine: '反向残量' }
+                : { done: '源点侧', line: '流量 / 容量', warn: '最小割边' }
+              : residual
+                ? { neutralLine: '正向残量', tealLine: '反向残量', orangeLine: '增广路' }
+                : { line: '流量 / 容量', orangeLine: '增广路', warn: '最小割边' }
+            : s.mode === 'tree'
+              ? { base: '未连接', done: '已连接', line: '已选边', hot: '检查中' }
+              : s.mode === 'traversal'
+                ? { base: '未访问', mark: '等待处理', done: '已访问', hot: '当前顶点' }
+                : { base: '未确定', done: '已确定', hot: '当前顶点', line: '最短路径' }
+        : s.kind === 'bars'
+          ? { base: '未处理', hot: '当前操作', mark: '关注区间', done: '已确定' }
+          : s.kind === 'grid'
+            ? { base: '待计算', done: '已计算', mark: '依赖状态', hot: '当前状态' }
+            : s.kind === 'signal'
+              ? { done: '输入采样', hot: '当前计算', mark: '频率幅值' }
+              : s.kind === 'points'
+                ? { idle: '原始点', hot: '当前点', line: '凸包边', orangeLine: '候选边' }
+                : { base: '待计算', done: '已计算', hot: '当前运算' }
   return (
     <div className={'legend ' + s.kind}>
       {Object.entries(labels).map(([color, text]) => (

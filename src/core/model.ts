@@ -4,9 +4,21 @@ export type Tone = 'base' | 'done' | 'hot' | 'mark' | 'dim'
 export type Edge = [number, number, number]
 export type Point = [number, number]
 export type Graph = { n: number; edges: Edge[]; start: number; goal: number }
+export type FlowArc = { id: number; reverse: boolean }
+export type FlowState = {
+  values: number[]
+  total: number
+  round: number
+  amount?: number
+  path: FlowArc[]
+  levels: number[]
+  cut?: number[]
+}
 export type GraphScene = Graph & {
   kind: 'graph'
-  mode: 'route' | 'traversal' | 'tree'
+  mode: 'route' | 'traversal' | 'tree' | 'spfa' | 'flow'
+  flow?: FlowState
+  cycle?: number[]
   settled: number[]
   current?: number
   frontier?: number[]
@@ -55,7 +67,17 @@ export type GeometryScene = {
   focus?: number
   closed?: boolean
 }
-export type Scene = GraphScene | BarScene | GridScene | SignalScene | NetworkScene | GeometryScene
+export type PredicateScene = {
+  kind: 'predicate'
+  mode: 'collinear' | 'on-segment' | 'segments'
+  points: Point[]
+  triangle?: [number, number, number]
+  bounds?: boolean
+  result?: string
+  hit?: Point[]
+}
+export type Scene =
+  GraphScene | BarScene | GridScene | SignalScene | NetworkScene | GeometryScene | PredicateScene
 export interface Step {
   title: string
   note: string
@@ -69,6 +91,7 @@ export type InputSpec<T> = {
   label: string
   hint: string
   sample: string
+  presets?: { label: string; data: string }[]
   random: () => string
   parse: (values: Values) => T
 }
@@ -77,6 +100,7 @@ export interface Lesson {
   category: Category
   title: string
   english: string
+  keywords?: string[]
   difficulty: '入门' | '进阶' | '挑战'
   time: string
   space: string

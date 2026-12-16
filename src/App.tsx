@@ -35,6 +35,7 @@ const titles: Record<Dialog, string> = {
 const keys = [
   ['Space', '播放或暂停'],
   ['← / →', '上一步或下一步'],
+  ['↑ ↓ ← → / Esc', '移动或取消选中几何点'],
   ['Home / End', '跳到首步或末步'],
   ['F', '切换专注模式'],
   ['/', '搜索算法'],
@@ -56,6 +57,7 @@ function App() {
     setSpeed,
     tab,
     setTab,
+    editPoints,
     openLessonAtStart,
   } = lesson
   const step = steps[index],
@@ -295,6 +297,10 @@ function App() {
             onSpeed={setSpeed}
             jump={jump}
             label={algo.english}
+            data={values.data}
+            inputSpec={algo.input}
+            chooseExample={(data) => start(algo, { data })}
+            editPoints={editPoints}
             endpoints={(startAt, goal) => start(algo, { ...values, start: startAt, goal })}
             expanded={expanded}
             expand={() => setExpanded((v) => !v)}

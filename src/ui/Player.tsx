@@ -1,5 +1,6 @@
 import { useState, useRef, useLayoutEffect } from 'react'
 import {
+  ArrowRightLeft,
   ZoomIn,
   ZoomOut,
   Undo2,
@@ -12,7 +13,7 @@ import {
   StepBack,
   StepForward,
 } from 'lucide-react'
-import { indices, letter, type Scene } from '../core/model'
+import { indices, letter, type Scene, type Point, type Algorithm } from '../core/model'
 import { Legend, SceneView } from './Scenes'
 
 export type PlayerProps = {
@@ -26,6 +27,10 @@ export type PlayerProps = {
   onSpeed: (speed: number) => void
   jump: (pos: number) => void
   endpoints: (start: number, end: number) => void
+  inputSpec: Algorithm['input']
+  data: string
+  chooseExample: (data: string) => void
+  editPoints: (points: Point[], final: boolean) => void
   expand: () => void
   expanded: boolean
   label: string
@@ -33,11 +38,13 @@ export type PlayerProps = {
 function PointPicker({
   label,
   value,
+  exclude,
   n,
   change,
 }: {
   label: string
   value: number
+  exclude?: number
   n: number
   change: (v: number) => void
 }) {
@@ -55,7 +62,7 @@ function PointPicker({
           }}
         >
           {indices(n).map((i) => (
-            <option key={i} value={i}>
+            <option key={i} value={i} disabled={i === exclude}>
               {letter(i)}
             </option>
           ))}
@@ -66,6 +73,9 @@ function PointPicker({
 }
 export function Player(p: PlayerProps) {
   const { scene: s, jump, position: i, total, running } = p
+  const [residual, setResidual] = useState(false)
+  const flow = s.kind === 'graph' ? s.flow : undefined
+  const examples = p.inputSpec.presets ?? []
   const [zoom, setZoom] = useState(false)
   const [layout, setLayout] = useState(0)
   const scroll = useRef<HTMLDivElement>(null)
@@ -86,20 +96,55 @@ export function Player(p: PlayerProps) {
             {s.kind === 'graph' && s.mode !== 'tree' ? (
               <>
                 <PointPicker
-                  label="起点"
+                  label={flow ? '源点' : '起点'}
+                  exclude={flow ? s.goal : undefined}
                   value={s.start}
                   n={s.n}
                   change={(v) => p.endpoints(v, s.goal)}
                 />
-                {s.mode === 'route' && (
+                {flow && (
+                  <button
+                    className="swap-ends"
+                    aria-label="交换源点与汇点"
+                    title="交换源点与汇点"
+                    onClick={() => p.endpoints(s.goal, s.start)}
+                  >
+                    <ArrowRightLeft size={15} />
+                  </button>
+                )}
+                {(s.mode === 'route' || s.mode === 'flow' || s.mode === 'spfa') && (
                   <PointPicker
-                    label="终点"
+                    label={flow ? '汇点' : '终点'}
+                    exclude={flow ? s.start : undefined}
                     value={s.goal}
                     n={s.n}
                     change={(v) => p.endpoints(s.start, v)}
                   />
                 )}
               </>
+            ) : s.kind === 'predicate' ? (
+              <div className="case-select">
+                <label>
+                  示例
+                  <select
+                    aria-label="几何示例"
+                    value={examples.findIndex((x) => x.data === p.data)}
+                    onChange={(e) => {
+                      p.chooseExample(examples[+e.target.value].data)
+                    }}
+                  >
+                    <option value="-1" disabled>
+                      自定义
+                    </option>
+                    {examples.map((item, i) => (
+                      <option key={item.label} value={i}>
+                        {item.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <span className="drag-hint">坐标步长 1</span>
+              </div>
             ) : (
               <span className="draw-title">{p.label}</span>
             )}
@@ -143,10 +188,53 @@ export function Player(p: PlayerProps) {
         </div>
         <div ref={scroll} className={'canvas' + (zoom ? ' magnified' : '')} onPointerDown={p.pause}>
           <div className="world">
-            <SceneView key={layout} scene={s} />
+            <SceneView key={layout} scene={s} residual={!!flow && residual} editPoints={p.editPoints} />
           </div>
         </div>
-        <Legend scene={s} />
+        {flow && (
+          <div className="flow-info">
+            <div className="view-switch" role="group" aria-label="网络视图">
+              <button
+                aria-pressed={!residual}
+                onClick={() => {
+                  p.pause()
+                  setResidual(false)
+                }}
+              >
+                流量图
+              </button>
+              <button
+                aria-pressed={residual}
+                onClick={() => {
+                  p.pause()
+                  setResidual(true)
+                }}
+              >
+                残量图
+              </button>
+            </div>
+            <span>
+              总流量 <b>{flow.total}</b>
+            </span>
+            <span>
+              BFS <b>{flow.round}</b> 轮
+            </span>
+            {flow.amount !== undefined && (
+              <span>
+                瓶颈 <b>{flow.amount}</b>
+              </span>
+            )}
+          </div>
+        )}
+        {s.kind === 'graph' && s.mode === 'spfa' && (
+          <div className="queue-strip">
+            <span>队首</span>
+            {s.frontier?.length ? s.frontier.map((i) => <b key={i}>{letter(i)}</b>) : <em>空队列</em>}
+            <span>队尾</span>
+          </div>
+        )}
+        {s.kind === 'predicate' && <div className="result-label">{s.result}</div>}
+        <Legend scene={s} residual={!!flow && residual} />
       </div>
       <div className="control-bar">
         <div className="transport">

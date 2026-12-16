@@ -1,5 +1,5 @@
-import { useEffect, useReducer } from 'react'
-import type { Algorithm, Values } from '../core/model'
+import { useEffect, useReducer, useRef } from 'react'
+import type { Algorithm, Values, Point } from '../core/model'
 import { fragment, openLesson, readSession } from '../core/session'
 
 type State = ReturnType<typeof readSession> & {
@@ -11,6 +11,7 @@ type State = ReturnType<typeof readSession> & {
 type Command =
   | { type: 'open'; lesson: ReturnType<typeof readSession> }
   | { type: 'tab'; tab: number }
+  | { type: 'edit'; lesson: ReturnType<typeof openLesson> }
   | { type: 'toggle' | 'pause' }
   | { type: 'tick'; sessionId: number; index: number }
   | { type: 'seek'; index: number }
@@ -26,6 +27,8 @@ function reduce(s: State, a: Command): State {
   switch (a.type) {
     case 'open':
       return { ...a.lesson, running: false, speed: s.speed, sessionId: s.sessionId + 1, tab: 0 }
+    case 'edit':
+      return { ...s, ...a.lesson, tab: 0, running: false, invalid: false }
     case 'tab':
       return { ...s, tab: a.tab, running: a.tab === 0 && s.running }
     case 'toggle':
@@ -49,7 +52,22 @@ export function useLab() {
   const jump = (index: number) => dispatch({ type: 'seek', index })
   const setSpeed = (speed: number) => dispatch({ type: 'speed', speed })
   const setTab = (tab: number) => dispatch({ type: 'tab', tab })
+  const editOrigin = useRef<string | null>(null)
+  function editPoints(points: Point[], final: boolean) {
+    if (s.steps[s.index].scene.kind !== 'predicate') return
+    const data = points.map((p) => p.join(' ')).join('\n')
+    const lesson = openLesson(s.algo, { data }, Number.MAX_SAFE_INTEGER)
+    if (!editOrigin.current) editOrigin.current = fragment(s.algo, s.values, s.index)
+    if (final) {
+      const url = fragment(lesson.algo, lesson.values, lesson.index)
+      history.replaceState(null, '', editOrigin.current)
+      if (editOrigin.current !== url) history.pushState(null, '', url)
+      editOrigin.current = null
+    }
+    dispatch({ type: 'edit', lesson })
+  }
   function openLessonAtStart(next: Algorithm, values?: Values) {
+    editOrigin.current = null
     const lesson = openLesson(next, values)
     const url = fragment(lesson.algo, lesson.values, 0)
     const previous = fragment(s.algo, s.values, s.index)
@@ -60,6 +78,7 @@ export function useLab() {
   }
   useEffect(() => {
     function restore() {
+      editOrigin.current = null
       dispatch({ type: 'open', lesson: readSession(location.hash) })
     }
     function hidden() {
@@ -77,5 +96,5 @@ export function useLab() {
     const id = window.setTimeout(() => dispatch({ type: 'tick', sessionId, index }), 1450 / speed)
     return () => window.clearTimeout(id)
   }, [running, speed, index, sessionId])
-  return { ...s, play, pause, jump, setSpeed, setTab, openLessonAtStart }
+  return { ...s, play, pause, jump, setSpeed, setTab, editPoints, openLessonAtStart }
 }

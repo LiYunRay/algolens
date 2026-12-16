@@ -1,0 +1,323 @@
+.swap-ends {
+  height: 28px;
+  width: 25px;
+  color: var(--muted);
+  border-radius: 6px;
+  margin: 0 -12px;
+}
+.swap-ends:hover {
+  color: var(--deep);
+  background: var(--soft);
+}
+@media (max-width: 665px) {
+  .swap-ends {
+    width: 20px;
+    margin: 0 -8px;
+  }
+}
+.graph-view .vertex .level {
+  font-size: 14px;
+  font-weight: 550;
+}
+.directed .edge.base {
+  stroke: var(--idle);
+  stroke-width: 2.3;
+}
+.directed .arrow.base {
+  fill: var(--idle);
+}
+.directed .arrow.done {
+  fill: var(--purple);
+}
+.directed .arrow.hot {
+  fill: var(--orange);
+}
+.directed .arrow.reverse {
+  fill: var(--green);
+}
+.directed .arrow.alert {
+  fill: var(--danger);
+}
+.directed .edge.reverse {
+  stroke: var(--green);
+  stroke-width: 2.6;
+  stroke-dasharray: 5 4;
+}
+.directed .edge.alert {
+  stroke: var(--danger);
+  stroke-width: 4;
+}
+.directed .weight.reverse rect {
+  fill: var(--mint);
+  stroke: var(--green);
+  stroke-opacity: 0.42;
+}
+.directed .weight.reverse text {
+  fill: var(--teal);
+}
+.directed .weight.negative.base text,
+.directed .weight.alert text {
+  fill: var(--danger);
+}
+.directed .weight.negative.base rect,
+.directed .weight.alert rect {
+  fill: var(--warning-fill);
+  stroke: var(--danger);
+  stroke-opacity: 0.33;
+}
+:root {
+  --danger: #d44462;
+  --warning-fill: #fff0f3;
+}
+:root[data-theme='dark'] {
+  --danger: #ff89a5;
+  --warning-fill: #492d41;
+}
+.legend i.warn,
+.legend i.tealLine,
+.legend i.neutralLine,
+.legend i.dash {
+  height: 3px;
+  width: 20px;
+  border-radius: 2px;
+}
+.legend i.warn {
+  background: var(--danger);
+}
+.legend i.tealLine {
+  background: var(--green);
+}
+.legend i.dash {
+  background: repeating-linear-gradient(90deg, var(--idle) 0 4px, transparent 4px 7px);
+}
+.flow-info,
+.queue-strip,
+.result-label {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--body);
+  font-variant-numeric: tabular-nums;
+}
+.flow-info b {
+  color: var(--deep);
+  font-size: 15px;
+  margin-left: 3px;
+}
+.queue-strip {
+  gap: 7px;
+  color: var(--muted);
+}
+.queue-strip b,
+.queue-strip em {
+  padding: 3px 9px;
+  font-weight: 600;
+  border-radius: 6px;
+  color: var(--teal);
+  background: var(--mint);
+}
+.queue-strip em {
+  color: var(--muted);
+  background: var(--subtle);
+  font-style: normal;
+  font-weight: 450;
+}
+.flow-info .view-switch {
+  display: flex;
+  background: var(--subtle);
+  border: 1px solid var(--border);
+  padding: 3px;
+  border-radius: 9px;
+  gap: 3px;
+}
+.view-switch button,
+.preset-list button {
+  border-radius: 6px;
+  font-weight: 550;
+  font-size: 13px;
+  min-height: 26px;
+  padding: 3px 11px;
+}
+.view-switch button:hover,
+.preset-list button:hover {
+  background: var(--soft);
+}
+.view-switch button[aria-pressed='true'] {
+  color: white;
+  background: var(--purple);
+  box-shadow: 0 1px 4px #624eeb33;
+}
+.preset-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin: -1px 0 14px;
+}
+.preset-list button {
+  border: 1px solid var(--border);
+  color: var(--body);
+  background: var(--panel);
+}
+.preset-list button[aria-pressed='true'] {
+  border-color: var(--edge);
+  background: var(--tint);
+  color: var(--deep);
+}
+.case-select,
+.case-select label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.case-select select {
+  border: 1px solid var(--border);
+  padding: 4px 9px;
+  min-height: 32px;
+  border-radius: 7px;
+  color: var(--body);
+  font-weight: 540;
+  background: var(--panel);
+}
+.drag-hint {
+  font-size: 12px;
+}
+.predicate-view .grid-line {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+.predicate-view .origin-axis {
+  stroke: var(--wire);
+  stroke-width: 1.8;
+}
+.canvas .predicate-view .grid-labels text {
+  fill: var(--muted);
+  font-size: 13px;
+}
+.control-point {
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+}
+.control-point text {
+  font: 600 15px var(--font);
+  user-select: none;
+}
+.control-point:active {
+  cursor: grabbing;
+}
+.control-point:hover .handle,
+.control-point:focus-visible .handle {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+.result-label {
+  font-weight: 650;
+  color: var(--deep);
+  line-height: 1.3;
+}
+.result-label:empty:before {
+  content: '拖动圆点可实时判定';
+  color: var(--muted);
+  font-weight: 460;
+}
+.canvas:has(.predicate-view) {
+  padding: 4px 1.5%;
+}
+@media (max-width: 1060px) {
+  .drag-hint {
+    display: none;
+  }
+  .flow-info {
+    gap: 11px;
+  }
+}
+@media (max-width: 665px) {
+  .flow-info,
+  .queue-strip,
+  .result-label {
+    gap: 8px;
+    font-size: 11.5px;
+    min-height: 27px;
+  }
+  .flow-info b {
+    font-size: 12px;
+    margin: 0;
+  }
+  .queue-strip {
+    gap: 3px;
+  }
+  .queue-strip b {
+    padding: 2px 6px;
+  }
+  .flow-info .view-switch {
+    padding: 2px;
+    gap: 1px;
+  }
+  .view-switch button {
+    padding: 2px 8px;
+    font-size: 11px;
+    min-height: 23px;
+  }
+  .legend i.warn,
+  .legend i.tealLine,
+  .legend i.neutralLine,
+  .legend i.dash {
+    width: 15px;
+  }
+  .case-select label {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .case-select select {
+    min-height: 28px;
+    font-size: 12px;
+  }
+  .point-tag {
+    transform: scale(1.4);
+  }
+  .control-point .handle {
+    r: 13px;
+  }
+  .graph-view:has(.directed) .vertex > text:not(.level) {
+    font-size: 23px;
+  }
+  .graph-view .vertex .level {
+    font-size: 16px;
+  }
+  .graph-view:has(.directed) .pin text {
+    font-size: 17px;
+  }
+  .canvas .predicate-view .grid-labels text {
+    font-size: 17px;
+  }
+  .graph-view .directed .weight text {
+    font-size: 22px;
+  }
+  .legend.graph {
+    gap: 10px;
+  }
+}
+@media (max-width: 360px) {
+  .drawing-tools > div:first-child {
+    gap: 7px;
+  }
+  .drawing-tools .point-picker {
+    gap: 3px;
+  }
+  .drawing-tools .point-picker span {
+    padding: 0 4px;
+  }
+  .flow-info {
+    font-size: 10px;
+    gap: 5px;
+  }
+  .view-switch button {
+    padding: 2px 5px;
+  }
+}

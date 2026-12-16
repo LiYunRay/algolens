@@ -133,7 +133,7 @@ describe('Fourier transforms', () => {
 })
 
 describe('convex hull', () => {
-  it.each(catalog('geometry'))('$id removes collinear and interior points', (a) => {
+  it.each(['andrew', 'jarvis'].map(getAlgorithm))('$id removes collinear and interior points', (a) => {
     expect(a.run({ data: '0 0\n1 0\n2 0\n1 1\n2 2\n0 2' }).answer).toEqual([0, 2, 4, 5])
     expect(a.run({ data: '0 5\n0 1\n0 9' }).answer).toEqual([1, 2])
   })

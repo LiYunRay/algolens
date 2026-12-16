@@ -1,7 +1,9 @@
 import { useState, type PointerEvent } from 'react'
+import { DirectedEdges } from './DirectedEdges'
 import { indices, letter, type GraphScene, type Point } from '../core/model'
 
 const layouts: Record<number, Point[]> = {
+  1: [[380, 166]],
   2: [
     [220, 166],
     [540, 166],
@@ -52,6 +54,17 @@ const layouts: Record<number, Point[]> = {
     [699, 166],
   ],
 }
+function initialLayout(g: GraphScene) {
+  // On a two-column network, align the two disjoint edges instead of
+  // putting their capacity labels on top of a crossing.
+  const pos = layouts[g.n]
+  if (g.mode !== 'flow' || g.n !== 6) return pos
+  const joins = (a: number, b: number) =>
+    g.edges.some(([u, v]) => (u === a && v === b) || (u === b && v === a))
+  if (joins(1, 4) && joins(2, 3) && !(joins(1, 3) && joins(2, 4)))
+    return [pos[0], pos[1], pos[2], pos[4], pos[3], pos[5]]
+  return pos
+}
 function edgeShape(points: Point[], u: number, v: number, labels: Point[]) {
   const [x, y] = points[u],
     [tx, ty] = points[v]
@@ -86,10 +99,11 @@ function edgeShape(points: Point[], u: number, v: number, labels: Point[]) {
   labels.push(label)
   return { path: `M ${x} ${y} Q ${cx} ${cy} ${tx} ${ty}`, label }
 }
-export function GraphView({ scene: g }: { scene: GraphScene }) {
+export function GraphView({ scene: g, residual = false }: { scene: GraphScene; residual?: boolean }) {
+  const directed = g.mode === 'spfa' || g.mode === 'flow'
   const [moved, setMoved] = useState<Point[] | null>(null)
   const [drag, setDrag] = useState<number | null>(null)
-  const points = moved?.length === g.n ? moved : layouts[g.n]
+  const points = moved?.length === g.n ? moved : initialLayout(g)
   function move(e: PointerEvent<SVGSVGElement>) {
     if (drag === null) return
     const mat = e.currentTarget.getScreenCTM()
@@ -101,23 +115,26 @@ export function GraphView({ scene: g }: { scene: GraphScene }) {
       setMoved(points.map((v, i) => (i === drag ? [x, y] : v)))
   }
   const labels: Point[] = []
-  const edges = g.edges.map(([u, v, w], i) => ({
-    ...edgeShape(points, u, v, labels),
-    w,
-    i,
-    tone: g.focus === i ? 'hot' : g.links.includes(i) ? 'done' : 'base',
-  }))
+  const edges = directed
+    ? []
+    : g.edges.map(([u, v, w], i) => ({
+        ...edgeShape(points, u, v, labels),
+        w,
+        i,
+        tone: g.focus === i ? 'hot' : g.links.includes(i) ? 'done' : 'base',
+      }))
   return (
     <svg
       className="graph-view"
       viewBox="0 0 760 332"
       role="img"
-      aria-label={`无向图，${g.n} 个顶点，${g.edges.length} 条边。拖动顶点可调整布局。`}
+      aria-label={`${directed ? (residual ? '残量网络' : '有向图') : '无向图'}，${g.n} 个顶点。拖动顶点可调整布局。`}
       onPointerMove={move}
       onLostPointerCapture={() => setDrag(null)}
       onPointerUp={() => setDrag(null)}
       onPointerCancel={() => setDrag(null)}
     >
+      {directed && <DirectedEdges scene={g} points={points} residual={residual} />}
       {edges
         .sort((a, b) => Number(b.tone === 'base') - Number(a.tone === 'base'))
         .map(({ path, tone, i }) => (
@@ -144,9 +161,21 @@ export function GraphView({ scene: g }: { scene: GraphScene }) {
                 ? 'mark'
                 : 'base'
         const source = g.mode !== 'tree' && i === g.start
-        const goal = g.mode === 'route' && i === g.goal
-        const marker = source && goal ? '起终点' : source ? '起点' : goal ? '终点' : ''
-        const markerY = y < 98 ? -42 : 42
+        const goal = (g.mode === 'route' || directed) && i === g.goal
+        const marker =
+          source && goal
+            ? '起终点'
+            : source
+              ? g.flow
+                ? '源点'
+                : '起点'
+              : goal
+                ? g.flow
+                  ? '汇点'
+                  : '终点'
+                : ''
+        const markerY = y < 98 ? -Math.min(42, y - 13) : Math.min(42, 319 - y)
+        const level = g.flow?.round && !g.flow.cut ? g.flow.levels[i] : undefined
         return (
           <g
             key={i}
@@ -184,7 +213,12 @@ export function GraphView({ scene: g }: { scene: GraphScene }) {
                 <text>{marker}</text>
               </g>
             )}
-            <text y="1">{letter(i)}</text>
+            <text y={level === undefined ? 1 : -7}>{letter(i)}</text>
+            {level !== undefined && (
+              <text className="level" y={11}>
+                {level < 0 ? '∞' : 'L' + level}
+              </text>
+            )}
           </g>
         )
       })}

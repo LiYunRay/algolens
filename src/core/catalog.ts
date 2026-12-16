@@ -23,14 +23,14 @@ export const categories: { id: Category; name: string; intro: string; first: str
   {
     id: 'graph',
     name: '图论算法',
-    intro: '从遍历开始，比较最少跳数、最短距离和最小生成树。',
+    intro: '从遍历到带负权的最短路，再比较两种最大流算法。',
     first: 'dijkstra',
   },
   {
     id: 'geometry',
     name: '计算几何',
-    intro: '用一次叉积判断左右，尝试两种不同的凸包构造。',
-    first: 'andrew',
+    intro: '先判定共线和相交，再用转向关系构造凸包。',
+    first: 'collinear',
   },
 ]
 const modules = import.meta.glob<{ default: Algorithm | Algorithm[] }>('../algorithms/*/*.ts', {
@@ -60,7 +60,13 @@ const order = [
   'bfs',
   'dfs',
   'dijkstra',
+  'spfa',
   'kruskal',
+  'edmonds-karp',
+  'dinic',
+  'collinear',
+  'point-on-segment',
+  'segment-intersection',
   'andrew',
   'jarvis',
 ]

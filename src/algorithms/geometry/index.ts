@@ -8,6 +8,7 @@ import {
   type Point,
   type Step,
 } from '../../core/model'
+import { orientation } from '../../core/geometry'
 const points: InputSpec<Point[]> = {
   label: '平面点集',
   hint: '每行填写一个点的 x 和 y 坐标。输入 3 至 14 个不同的点，坐标为 0 至 100 的整数。',
@@ -29,7 +30,7 @@ function geometry(p: Point[]) {
   const order = (a: number, b: number) => p[a][0] - p[b][0] || p[a][1] - p[b][1]
   const delta = (a: number, b: number, axis: number) => p[b][axis] - p[a][axis]
   function cross(a: number, b: number, c: number) {
-    return delta(a, b, 0) * delta(a, c, 1) - delta(a, b, 1) * delta(a, c, 0)
+    return orientation(p[a], p[b], p[c])
   }
   const dist = (a: number, b: number) => delta(a, b, 0) ** 2 + delta(a, b, 1) ** 2
   function record(

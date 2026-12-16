@@ -78,6 +78,7 @@ export function Picker({
       a.id,
       a.title,
       a.english,
+      ...(a.keywords ?? []),
       a.category,
       categories.find((c) => c.id === a.category)!.name,
       a.category === 'dp' ? 'DP' : '',
@@ -134,10 +135,11 @@ export function Editor({
   close: () => void
 }) {
   const [data, setData] = useState(values.data)
+  const [example, setExample] = useState(false)
   const [error, setError] = useState('')
   const spec = algo.input
   function save() {
-    const next = { ...values, data: data.trim() }
+    const next = example ? { data: data.trim() } : { ...values, data: data.trim() }
     try {
       algo.run(next)
       apply(next)
@@ -155,6 +157,24 @@ export function Editor({
     >
       <label htmlFor="dataset">{spec.label}</label>
       <p>{spec.hint}</p>
+      {spec.presets && (
+        <div className="preset-list" aria-label="填入示例">
+          {spec.presets.map((ex) => (
+            <button
+              type="button"
+              key={ex.label}
+              aria-pressed={data === ex.data}
+              onClick={() => {
+                setData(ex.data)
+                setExample(true)
+                setError('')
+              }}
+            >
+              {ex.label}
+            </button>
+          ))}
+        </div>
+      )}
       <textarea
         id="dataset"
         maxLength={420}
@@ -176,6 +196,7 @@ export function Editor({
           className="text-btn"
           onClick={() => {
             setData(spec.sample)
+            setExample(true)
             setError('')
           }}
         >

@@ -3,4 +3,5 @@ import App from './App'
 import './styles.css'
 import './ui/graphics.css'
 import './ui/dialogs.css'
+import './ui/lessons.css'
 createRoot(document.getElementById('root')!).render(<App />)
