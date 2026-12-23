@@ -1,0 +1,84 @@
+.canvas .cutting-view text {
+  font: 580 18px var(--font);
+  fill: var(--body);
+}
+.canvas .cutting-view .heading {
+  font-size: 20px;
+  font-weight: 660;
+  fill: var(--ink);
+}
+.canvas .cutting-view .formula {
+  font: 660 22px var(--font);
+  fill: var(--deep);
+}
+.canvas .cutting-view .left {
+  text-anchor: start;
+}
+.canvas .cutting-view .right {
+  text-anchor: end;
+}
+.canvas .cutting-view .hint {
+  fill: var(--muted);
+  font-size: 17px;
+}
+.canvas .cutting-view .focus-label {
+  fill: var(--amber);
+  font-weight: 700;
+}
+.canvas .cutting-view .row-label {
+  font-size: 17px;
+  fill: var(--muted);
+}
+.canvas .cutting-view .cut-cell rect {
+  stroke: var(--border);
+  stroke-width: 1.4;
+  fill: var(--panel);
+}
+.canvas .cutting-view .cut-cell.idle rect {
+  fill: var(--subtle);
+}
+.canvas .cutting-view .cut-cell.idle text {
+  fill: var(--idle);
+}
+.canvas .cutting-view .cut-cell.done rect {
+  fill: var(--soft);
+  stroke: var(--soft);
+}
+.canvas .cutting-view .cut-cell.done text {
+  fill: var(--deep);
+}
+.canvas .cutting-view .cut-cell.rest rect {
+  fill: var(--mint);
+  stroke: var(--green);
+}
+.canvas .cutting-view .cut-cell.rest text {
+  fill: var(--teal);
+}
+.canvas .cutting-view .cut-cell.take rect {
+  fill: var(--orange-bg);
+  stroke: var(--orange);
+  stroke-width: 2;
+}
+.canvas .cutting-view .cut-cell.take text {
+  fill: var(--amber);
+}
+.canvas .cutting-view .cut-cell .dim {
+  font-size: 17px;
+}
+.canvas .cutting-view .cut-cell .compact {
+  font-size: 15px;
+}
+@media (max-width: 665px) {
+  .canvas .cutting-view text,
+  .canvas .cutting-view .cut-cell .dim,
+  .canvas .cutting-view .hint,
+  .canvas .cutting-view .row-label {
+    font-size: 21px;
+  }
+  .canvas .cutting-view .formula {
+    font-size: 24px;
+  }
+  .canvas .cutting-view .cut-cell .medium {
+    font-size: 18px;
+  }
+}

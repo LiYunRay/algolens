@@ -1,0 +1,186 @@
+.category .illustration {
+  min-width: 0;
+  max-width: 46%;
+}
+.category-text {
+  white-space: nowrap;
+}
+.change-method {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  padding: 5px 9px;
+  color: var(--deep);
+  background: var(--soft);
+  border-radius: 7px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.change-method:hover {
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+.interval-view {
+  font-size: 21px;
+  font-weight: 630;
+  font-variant-numeric: tabular-nums;
+}
+.canvas svg.interval-view .tip,
+.canvas svg.interval-view .index {
+  fill: var(--muted);
+  font-size: 16px;
+  font-weight: 520;
+}
+.canvas svg.interval-view .row-name {
+  fill: var(--body);
+  font-size: 17px;
+  text-anchor: end;
+}
+.interval-view .tile rect {
+  fill: var(--panel);
+  stroke: var(--wire);
+  stroke-width: 1.5;
+}
+.interval-view .tile.wait rect {
+  fill: var(--subtle);
+  stroke: var(--border);
+}
+.canvas .interval-view .tile.wait text:not(.index) {
+  fill: var(--light);
+}
+.interval-view .tile.orange rect {
+  fill: var(--orange-bg);
+  stroke: var(--orange);
+  stroke-width: 2.5;
+}
+.interval-view .tile.green rect,
+.interval-view .tile.end rect {
+  fill: var(--mint);
+  stroke: var(--green);
+  stroke-opacity: 0.7;
+}
+.interval-view .tile.best rect {
+  fill: var(--soft);
+  stroke: var(--edge);
+  stroke-opacity: 0.7;
+}
+.interval-view .tile.purple rect {
+  fill: var(--purple);
+  stroke: var(--deep);
+}
+.canvas .interval-view .tile.orange text {
+  fill: var(--amber);
+}
+.canvas .interval-view .tile.green text:not(.index),
+.canvas .interval-view .tile.end text {
+  fill: var(--teal);
+}
+.canvas .interval-view .tile.best text {
+  fill: var(--deep);
+}
+.canvas .interval-view .tile.purple text:not(.index) {
+  fill: #fff;
+}
+.revisit {
+  cursor: pointer;
+  outline: none;
+}
+.revisit:is(:hover, :focus-visible) rect {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-opacity: 1;
+}
+@media (max-width: 900px) {
+  .category .illustration {
+    max-width: 80%;
+  }
+}
+@media (max-width: 665px) {
+  .canvas svg.interval-view .tip,
+  .canvas svg.interval-view .index,
+  .canvas svg.interval-view .row-name {
+    font-size: 19px;
+  }
+  .interval-view {
+    font-size: 23px;
+  }
+  .change-method {
+    font-size: 12px;
+    gap: 4px;
+    padding: 5px 7px;
+  }
+  .case-select:has(.change-method) label {
+    font-size: 0;
+    gap: 0;
+  }
+  .case-select {
+    gap: 6px;
+  }
+  .case-select select {
+    max-width: 44vw;
+  }
+  .case-select:has(.change-method) select {
+    max-width: 29vw;
+  }
+}
+@media (max-width: 460px) {
+  .categories {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin: 11px 0 14px;
+  }
+  .category {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 3px;
+    padding: 0 8px;
+    height: 49px;
+    border-radius: 10px;
+  }
+  .category .illustration {
+    width: 32px;
+    max-width: 32%;
+  }
+  .category-text b {
+    font-size: clamp(11px, 3.15vw, 13px);
+  }
+  .category-text {
+    gap: 1px;
+  }
+}
+@media (max-width: 355px) {
+  .wrapper {
+    width: calc(100% - 16px);
+  }
+  .category {
+    padding: 0 5px;
+  }
+  .change-method svg {
+    display: none;
+  }
+}
+
+.edit-view {
+  font-size: 19px;
+  font-weight: 550;
+}
+.canvas .edit-view .word {
+  font-size: 23px;
+  fill: var(--deep);
+  font-weight: 650;
+}
+:root[data-theme='dark'] .canvas .edit-view .dp-cell.hot text {
+  fill: var(--panel);
+}
+.edit-view .dp-cell.hot rect {
+  fill: var(--amber);
+}
+@media (max-width: 665px) {
+  .edit-view {
+    font-size: 22px;
+  }
+  .canvas .edit-view .word {
+    font-size: 25px;
+  }
+}

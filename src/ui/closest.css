@@ -1,0 +1,29 @@
+.closest-view .point-id,
+.closest-view .metric {
+  font-size: 18px;
+  font-weight: 620;
+}
+.closest-view .point-id {
+  paint-order: stroke;
+  stroke: var(--panel);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+.closest-view .tick {
+  font-size: 14px;
+}
+@media (max-width: 665px) {
+  .closest-view .point-id,
+  .closest-view .metric {
+    font-size: 23px;
+  }
+  .closest-view .tick {
+    font-size: 17px;
+  }
+  .legend.closest {
+    gap: 7px;
+  }
+  .legend.closest span {
+    gap: 4px;
+  }
+}

@@ -1,5 +1,11 @@
+import type { CuttingScene } from './cutting'
+import type { ClosestScene } from './closest'
+import type { OrderScene } from './order'
+import type { SubarrayScene } from './subarray'
+import type { EditScene } from './edits'
+
 // The player only needs a list of snapshots. Algorithms have no React or DOM dependencies.
-export type Category = 'sort' | 'dp' | 'fourier' | 'graph' | 'geometry'
+export type Category = 'sort' | 'dp' | 'divide' | 'fourier' | 'graph' | 'geometry'
 export type Tone = 'base' | 'done' | 'hot' | 'mark' | 'dim'
 export type Edge = [number, number, number]
 export type Point = [number, number]
@@ -77,7 +83,18 @@ export type PredicateScene = {
   hit?: Point[]
 }
 export type Scene =
-  GraphScene | BarScene | GridScene | SignalScene | NetworkScene | GeometryScene | PredicateScene
+  | GraphScene
+  | BarScene
+  | GridScene
+  | SignalScene
+  | NetworkScene
+  | GeometryScene
+  | PredicateScene
+  | CuttingScene
+  | ClosestScene
+  | OrderScene
+  | SubarrayScene
+  | EditScene
 export interface Step {
   title: string
   note: string
@@ -101,6 +118,7 @@ export interface Lesson {
   title: string
   english: string
   keywords?: string[]
+  alternative?: { id: string; label: string }
   difficulty: '入门' | '进阶' | '挑战'
   time: string
   space: string

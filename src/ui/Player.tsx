@@ -28,6 +28,8 @@ export type PlayerProps = {
   jump: (pos: number) => void
   endpoints: (start: number, end: number) => void
   inputSpec: Algorithm['input']
+  alternative?: Algorithm['alternative']
+  switchMethod: (id: string) => void
   data: string
   chooseExample: (data: string) => void
   editPoints: (points: Point[], final: boolean) => void
@@ -75,7 +77,9 @@ export function Player(p: PlayerProps) {
   const { scene: s, jump, position: i, total, running } = p
   const [residual, setResidual] = useState(false)
   const flow = s.kind === 'graph' ? s.flow : undefined
-  const examples = p.inputSpec.presets ?? []
+  const examples = [...(p.inputSpec.presets ?? [])]
+  if (examples.length && !examples.some((x) => x.data === p.inputSpec.sample))
+    examples.unshift({ label: '默认示例', data: p.inputSpec.sample })
   const [zoom, setZoom] = useState(false)
   const [layout, setLayout] = useState(0)
   const scroll = useRef<HTMLDivElement>(null)
@@ -122,15 +126,16 @@ export function Player(p: PlayerProps) {
                   />
                 )}
               </>
-            ) : s.kind === 'predicate' ? (
+            ) : examples.length ? (
               <div className="case-select">
                 <label>
                   示例
                   <select
-                    aria-label="几何示例"
+                    aria-label={s.kind === 'predicate' ? '几何示例' : '选择示例'}
                     value={examples.findIndex((x) => x.data === p.data)}
                     onChange={(e) => {
-                      p.chooseExample(examples[+e.target.value].data)
+                      const found = examples[+e.target.value]
+                      if (found) p.chooseExample(found.data)
                     }}
                   >
                     <option value="-1" disabled>
@@ -143,7 +148,17 @@ export function Player(p: PlayerProps) {
                     ))}
                   </select>
                 </label>
-                <span className="drag-hint">坐标步长 1</span>
+                {s.kind === 'predicate' && <span className="drag-hint">坐标步长 1</span>}
+                {p.alternative && (
+                  <button
+                    className="change-method"
+                    title="保留输入，切换解法"
+                    onClick={() => p.switchMethod(p.alternative!.id)}
+                  >
+                    <ArrowRightLeft size={14} />
+                    {p.alternative.label}
+                  </button>
+                )}
               </div>
             ) : (
               <span className="draw-title">{p.label}</span>
@@ -188,7 +203,13 @@ export function Player(p: PlayerProps) {
         </div>
         <div ref={scroll} className={'canvas' + (zoom ? ' magnified' : '')} onPointerDown={p.pause}>
           <div className="world">
-            <SceneView key={layout} scene={s} residual={!!flow && residual} editPoints={p.editPoints} />
+            <SceneView
+              jump={jump}
+              key={layout}
+              scene={s}
+              residual={!!flow && residual}
+              editPoints={p.editPoints}
+            />
           </div>
         </div>
         {flow && (

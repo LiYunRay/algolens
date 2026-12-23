@@ -1,0 +1,57 @@
+.order-view {
+  font: 600 21px var(--font);
+}
+.canvas .order-view .order-title {
+  fill: var(--body);
+  text-anchor: start;
+}
+.canvas .order-view .order-heading {
+  fill: var(--muted);
+  font-size: 17px;
+  font-weight: 500;
+}
+.order-cell {
+  --order-fill: var(--panel);
+  --order-stroke: var(--wire);
+  --order-label: var(--body);
+}
+.order-cell.dim {
+  --order-fill: var(--subtle);
+  --order-stroke: var(--border);
+  --order-label: var(--light);
+}
+.order-cell.purple {
+  --order-fill: var(--soft);
+  --order-stroke: var(--edge);
+  --order-label: var(--deep);
+}
+.order-cell.orange {
+  --order-fill: var(--orange-bg);
+  --order-stroke: var(--orange);
+  --order-label: var(--amber);
+}
+.order-cell.green {
+  --order-fill: var(--mint);
+  --order-stroke: var(--green);
+  --order-label: var(--teal);
+}
+.order-cell rect {
+  fill: var(--order-fill);
+  stroke: var(--order-stroke);
+}
+.canvas .order-cell text {
+  fill: var(--order-label);
+  font-size: 19px;
+  font-weight: 650;
+}
+@media (max-width: 665px) {
+  .order-view {
+    font-size: 24px;
+  }
+  .canvas .order-view .order-heading {
+    font-size: 21px;
+  }
+  .canvas .order-cell text {
+    font-size: 21px;
+  }
+}

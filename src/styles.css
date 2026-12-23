@@ -84,9 +84,6 @@ p,
 ol {
   margin: 0;
 }
-body {
-  min-width: 320px;
-}
 a {
   color: inherit;
   text-decoration: none;
@@ -317,6 +314,9 @@ kbd {
 }
 .dp {
   --color: #18b59c;
+}
+.divide {
+  --color: #149ac4;
 }
 .fourier {
   --color: #fb953c;

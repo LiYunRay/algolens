@@ -13,7 +13,7 @@ import {
   Sun,
   X,
 } from 'lucide-react'
-import { all, catalog, categories, repo } from './core/catalog'
+import { all, catalog, categories, getAlgorithm, repo } from './core/catalog'
 import { fragment, load, save } from './core/session'
 import type { Algorithm, Category, Values } from './core/model'
 import { Logo, Github, Illustration } from './ui/art'
@@ -299,6 +299,8 @@ function App() {
             label={algo.english}
             data={values.data}
             inputSpec={algo.input}
+            alternative={algo.alternative}
+            switchMethod={(id) => choose(getAlgorithm(id))}
             chooseExample={(data) => start(algo, { data })}
             editPoints={editPoints}
             endpoints={(startAt, goal) => start(algo, { ...values, start: startAt, goal })}

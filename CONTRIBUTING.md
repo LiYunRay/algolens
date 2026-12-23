@@ -14,6 +14,8 @@
 | --- | --- |
 | [core/model.ts](src/core/model.ts) | 定义 Lesson、InputSpec、Step、Scene 和 defineAlgorithm |
 | [core/catalog.ts](src/core/catalog.ts) | 自动发现模块，安排学习路径的显示次序，生成源码链接 |
+| [core/subarray.ts](src/core/subarray.ts) | 为两种最大子数组解法提供同一份输入和并列时的选择规则 |
+| [ui/SubarrayView.tsx](src/ui/SubarrayView.tsx) | 画出两种解法的状态，让读者从表格和递归树回到对应步骤 |
 | [core/directed.ts](src/core/directed.ts) | 解析有向边，分别限制最短路权重和网络容量 |
 | [core/geometry.ts](src/core/geometry.ts) | 复用方向判定、闭区间检查与线段求交 |
 | [core/session.ts](src/core/session.ts) | 校验分享参数，恢复可回放的步骤 |
@@ -24,13 +26,15 @@
 | [ui/Panel.tsx](src/ui/Panel.tsx) | 显示当前步骤、伪代码、原理和测验 |
 | [tests](tests) | 验证数学结果、分享链接与真实渲染后的控件状态 |
 
-模块路径为 `src/algorithms/<category>/<file>.ts`，分类可取 `sort`、`dp`、`fourier`、`graph` 或 `geometry`。该目录下的每个 .ts 文件都应默认导出一个 Algorithm 或数组。通用工具放到 `src/core/`，避免被目录扫描器当成算法。新增算法会排在当前分类的末尾，可在 catalog.ts 调整 order。用 Lesson 的 `keywords` 收录同义词或缩写，例如「网络流」和「EK」。
+模块路径为 `src/algorithms/<category>/<file>.ts`，分类可取 `sort`、`dp`、`divide`、`fourier`、`graph` 或 `geometry`。该目录下的每个 .ts 文件都应默认导出一个 Algorithm 或数组。通用工具放到 `src/core/`，避免被目录扫描器当成算法。新增算法会排在当前分类的末尾，可在 catalog.ts 调整 order。用 Lesson 的 `keywords` 收录同义词或缩写，例如「网络流」和「EK」。
 
 1. **讲清楚问题。** 指定唯一稳定的小写 id、名称、难度、复杂度、推导和一个能改变关键步骤的实验。测验的 correct 从 0 开始，并需解释理由。伪代码行号从 1 开始。
 2. **约束输入。** InputSpec 提供示例、随机生成器、输入提示和解析函数。解析前限制规模，用清晰的中文错误消息拒绝不合法数据。复用同一份输入对象的算法可在切换时保留数据。用 `presets` 增加命名示例，每项提供 `label` 和 `data`。载入图示例使用默认起终点。
 3. **记录步骤。** 运行函数接收已校验的值，返回 `{ steps, answer }`。每个步骤写明 title、note、line、scene 和 table。用【】突出关键数字。先记录初始状态，再记录每个值得解释的判断或更新，最后写明结论。
 4. **确保能回退。** 每帧复制仍要修改的数组。矩阵需要逐行复制。可以共享只读数据。计算逻辑中不使用 DOM、动画定时器或随机数，随机性只在生成输入时引入。
 5. **添加测试。** 已有输入应给出已知答案。覆盖极端值、相等值或不可达等边界情况，并确认回放到前一帧不会读取已被修改的数据。若新增绘图类型，在 Scene 联合类型、SceneView 和 Legend 中一同补齐渲染及图例。
+
+要给同一问题增加另一种解法，可参考 [动态规划](src/algorithms/dp/kadane.ts) 与 [分治](src/algorithms/divide/subarray.ts)。两者共享 InputSpec，在 `alternative` 中指定对方的 id 和按钮文案，并提供可切换的示例。点击回看时调用播放器的 `jump`。比如在写入返回帧前用 `steps.length` 记录从 0 开始的索引。界面和分享链接的步号从 1 开始。让回看控件也能用回车和空格操作。
 
 [图与几何测试](tests/new-lessons.test.ts) 展示了几种独立核对方法。用 Floyd–Warshall 检查起点可达的负环与最短距离，穷举小图的割验证最大流，并在每一步检查容量和流量守恒。几何判定需覆盖交换端点、共线分离、端点接触和退化线段。若添加新的交互控件，同时扩充 [交互测试](tests/interaction.test.tsx)。
 
@@ -50,6 +54,7 @@ npm run preview
 - 复制一个自定义步骤链接，在新标签页打开。切换算法后再使用浏览器后退，核对数据和步号。
 - 在增广路上切换流量图与残量图，步号应不变。区分一条反向边的可退容量与整条路径实际增广的量。交换源汇点后，从零流重新开始。
 - 拖动几何点到另一条线段上，检查交集、坐标和解释同步更新。后退一次应恢复拖动前的输入。点聚焦时，方向键只移动该点。
+- 选择最大子数组的「全是负数」，切换解法后确认保留输入且回到第 1 步。两种解法应得到相同的非空区间。点击已返回的子问题，检查画面、步号和讲解一起回退。
 - 检查窄屏、深色主题、放大画布及专注模式。确认缩放、布局恢复与回退不会改变计算结果。
 
 从自己的分支提交 Pull Request，注明教学目标、测试数据和可复现步骤。CI 只会在主分支完成测试和生产构建后部署。

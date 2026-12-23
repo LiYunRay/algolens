@@ -107,6 +107,23 @@ export function Illustration({ type }: { type: Category }) {
           })}
         </g>
       )}
+      {type === 'divide' && (
+        <g stroke="currentColor" strokeWidth={2.2} strokeLinejoin="round">
+          <path
+            d="M48 16V24H26V33M48 24H70V33M26 42V48H13V56M26 48H39V56M70 42V48H57V56M70 48H83V56"
+            opacity=".72"
+          />
+          <g fill="url(#ink-divide)" stroke="none">
+            <rect x="24" y="5" width="48" height="13" rx="4" />
+            {[26, 70].map((x) => (
+              <rect key={x} x={x - 15} y="31" width="30" height="12" rx="4" />
+            ))}
+            {[13, 39, 57, 83].map((x) => (
+              <rect key={x} x={x - 8} y="55" width="16" height="12" rx="3" />
+            ))}
+          </g>
+        </g>
+      )}
       {type === 'fourier' && (
         <g stroke="currentColor" strokeLinecap="round">
           {Array.from({ length: 11 }, (_, i) => (
