@@ -193,6 +193,7 @@ export default function ProblemLab({ hash, share }: { hash: string; share: (hash
         <div className="lab-board panel" ref={board}>
           <div className="lab-caption">
             <b>{transferring ? '新题条件' : predicting ? '观察题目' : strategies[selected].name}</b>
+            {comparing && <span className="lab-switch-hint">点击下方策略切换图解</span>}
             {transferring ? (
               <button className="text-btn" onClick={() => changePhase('compare')}>
                 回看原题

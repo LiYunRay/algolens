@@ -127,6 +127,15 @@
   color: var(--muted);
   font-size: 13px;
 }
+.lab-switch-hint {
+  margin-right: auto;
+  font-size: 12px;
+}
+@media (max-width: 1120px) {
+  .lab-switch-hint {
+    display: none;
+  }
+}
 .lab-caption b {
   font-size: 15px;
   color: var(--ink);

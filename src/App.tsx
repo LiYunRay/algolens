@@ -23,7 +23,7 @@ import { Panel, copy, Variables } from './ui/Panel'
 import { useLab } from './ui/useLab'
 import { Player } from './ui/Player'
 import ProblemLab from './ui/ProblemLab'
-import { isProblem, readProblem, problemLink, problems } from './problems/catalog'
+import { experimentOrigin, isProblem, readProblem, problemLink, problems } from './problems/catalog'
 
 type Dialog = 'search' | 'select' | 'edit' | 'paths' | 'guide' | 'shortcuts' | 'share'
 const titles: Record<Dialog, string> = {
@@ -49,8 +49,13 @@ function App() {
   const inLab = isProblem(route)
   const labTitle = inLab ? readProblem(route).problem.title : null
   const lesson = useLab()
-  const from = new URLSearchParams(route.split('?')[1]).get('from')
-  const returnToLab = !inLab && from && isProblem(from) ? from : null
+  const returnToLab = inLab ? null : experimentOrigin(route)
+  function enterLab() {
+    if (inLab) return
+    pause()
+    if (returnToLab && history.state?.labOrigin === returnToLab) history.back()
+    else location.hash = returnToLab ?? problemLink(problems[0])
+  }
   const {
     algo,
     steps,
@@ -140,7 +145,10 @@ function App() {
     document.title = (labTitle ?? algo.title) + ' · AlgoLens 算法实验室'
   }, [algo, labTitle])
   useEffect(() => {
-    const onHash = () => {
+    const onHash = (event: HashChangeEvent) => {
+      const origin = experimentOrigin(location.hash)
+      if (origin && event.oldURL && new URL(event.oldURL).hash === origin)
+        history.replaceState({ labOrigin: origin }, '', location.href)
       setRoute(location.hash)
       close()
       setExpanded(false)
@@ -218,15 +226,7 @@ function App() {
             <button aria-current={inLab ? undefined : 'page'} onClick={() => open('search')}>
               算法目录
             </button>
-            <button
-              aria-current={inLab ? 'page' : undefined}
-              onClick={() => {
-                if (!inLab) {
-                  pause()
-                  location.hash = returnToLab ?? problemLink(problems[0])
-                }
-              }}
-            >
+            <button aria-current={inLab ? 'page' : undefined} onClick={enterLab}>
               问题实验室
             </button>
             <button onClick={() => open('paths')}>学习路径</button>
@@ -265,10 +265,10 @@ function App() {
       ) : (
         <main className={'wrapper' + (expanded ? ' expanded' : '')}>
           {returnToLab && !expanded && (
-            <a className="text-btn lab-return" href={returnToLab}>
+            <button className="text-btn lab-return" onClick={enterLab}>
               <ArrowLeft size={16} />
               返回问题实验室
-            </a>
+            </button>
           )}
           <div className="categories" aria-label="算法分类">
             {categories.map((c) => (

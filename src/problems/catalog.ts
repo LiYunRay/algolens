@@ -7,6 +7,15 @@ import type { Problem } from './model'
 export const problems: Problem[] = [routes, cutting, market, pipes]
 export const isProblem = (hash: string) => /^#\/problems(?:[/?]|$)/.test(hash)
 
+// Restore only internal problem links. An externally opened replay has no
+// lab entry behind it, so it uses the canonical setup instead of history.back.
+export function experimentOrigin(hash: string) {
+  const from = new URLSearchParams(hash.split('?')[1]).get('from')
+  if (!from || !isProblem(from)) return null
+  const { problem, value, phase, selected } = readProblem(from)
+  return problemLink(problem, value, phase, selected)
+}
+
 export type Phase = 'predict' | 'compare' | 'transfer'
 export type ProblemLocation = {
   problem: Problem

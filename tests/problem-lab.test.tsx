@@ -57,12 +57,10 @@ it('compares all nonempty market intervals and distinguishes mandatory, optional
   for (let loss = 0; loss <= 9; loss++) {
     const a = [2, 4, -loss, 3, 2, -6]
     const ranges = a.flatMap((_, i) =>
-      a
-        .slice(i)
-        .map((_, k) => ({
-          value: a.slice(i, i + k + 1).reduce((x, y) => x + y),
-          rents: i <= 2 && i + k >= 2,
-        })),
+      a.slice(i).map((_, k) => ({
+        value: a.slice(i, i + k + 1).reduce((x, y) => x + y),
+        rents: i <= 2 && i + k >= 2,
+      })),
     )
     const optimum = Math.max(...ranges.map((r) => r.value))
     const choices = ranges.filter((r) => r.value === optimum)

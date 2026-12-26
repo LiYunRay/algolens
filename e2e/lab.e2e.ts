@@ -18,7 +18,11 @@ test('ask first, remember the original condition, replay and return, then transf
   await button('恢复条件').click()
   await button(/Dijkstra/).click()
   await expect(button(/Dijkstra/)).toContainText('5 分钟')
-  await page.screenshot({ path: info.outputPath('routes-desktop.png'), fullPage: true })
+  await page.screenshot({
+    path: info.outputPath('routes-desktop.png'),
+    fullPage: true,
+    animations: 'disabled',
+  })
   await page.getByRole('link', { name: '回放Dijkstra关键步骤' }).click()
   await expect(page.getByRole('heading', { name: /更新顶点 C/ })).toBeVisible()
   await button('下一步').click()
@@ -28,6 +32,11 @@ test('ask first, remember the original condition, replay and return, then transf
   await expect(slider).toHaveValue(value)
   await page.goBack()
   await expect(button(/Dijkstra/)).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByText('再看一眼你的判断')).toBeVisible()
+  await page.getByRole('link', { name: '回放Dijkstra关键步骤' }).click()
+  await button('下一步').click()
+  await page.reload()
+  await button('返回问题实验室').click()
   await expect(page.getByText('再看一眼你的判断')).toBeVisible()
   await button('换个情境试试').click()
   await expect(page.getByRole('slider')).toHaveCount(0)
@@ -73,7 +82,11 @@ test('small screens fit all problem diagrams and the mobile comparison can be op
       await expect(methods.getByRole('button').last()).toHaveAttribute('aria-pressed', 'true')
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
       if (width === 390 && id === 'cutting')
-        await page.screenshot({ path: info.outputPath('cutting-mobile.png'), fullPage: true })
+        await page.screenshot({
+          path: info.outputPath('cutting-mobile.png'),
+          fullPage: true,
+          animations: 'disabled',
+        })
     }
   }
 })

@@ -1,7 +1,7 @@
 import { useEffect, useReducer, useRef } from 'react'
 import type { Algorithm, Values, Point } from '../core/model'
 import { fragment, openLesson, readSession } from '../core/session'
-import { isProblem } from '../problems/catalog'
+import { experimentOrigin, isProblem } from '../problems/catalog'
 
 type State = ReturnType<typeof readSession> & {
   running: boolean
@@ -55,10 +55,8 @@ function reduce(s: State, a: Command): State {
 // a regular share link contains just this algorithm, its data and the step.
 function replayFragment(s: State) {
   const hash = fragment(s.algo, s.values, s.index)
-  const back = new URLSearchParams(location.hash.split('?')[1]).get('from')
-  return back && isProblem(back)
-    ? hash + (hash.includes('?') ? '&' : '?') + 'from=' + encodeURIComponent(back)
-    : hash
+  const back = experimentOrigin(location.hash)
+  return back ? hash + (hash.includes('?') ? '&' : '?') + 'from=' + encodeURIComponent(back) : hash
 }
 export function useLab() {
   const [s, dispatch] = useReducer(reduce, undefined, initial)
@@ -88,7 +86,7 @@ export function useLab() {
     const url = fragment(lesson.algo, lesson.values, 0)
     const previous = replayFragment(s)
     // A change of dataset is one history entry. Scrubbing never floods history.
-    if (previous !== location.hash) history.replaceState(null, '', previous)
+    if (previous !== location.hash) history.replaceState(history.state, '', previous)
     if (url !== previous) history.pushState(null, '', url)
     dispatch({ type: 'open', lesson: { ...lesson, invalid: false } })
   }
@@ -116,7 +114,8 @@ export function useLab() {
   useEffect(() => {
     if (running || editOrigin.current || isProblem(location.hash) || s.invalid) return
     const hash = replayFragment(s)
-    if (location.hash !== hash && (location.hash || s.index)) history.replaceState(null, '', hash)
+    if (location.hash !== hash && (location.hash || s.index))
+      history.replaceState(history.state, '', hash)
   }, [s, running])
   return { ...s, play, pause, jump, setSpeed, setTab, editPoints, openLessonAtStart }
 }
