@@ -4,6 +4,19 @@
 
 每一步都对应一张图、一段中文解释、一份变量表和一行高亮伪代码。先预测下一步，再单步验证。修改输入后，可以把同一组数据交给另一种算法，比较它们为什么做出不同的选择。
 
+## 给课堂的四个问题
+
+从主导航进入「问题实验室」。学生先根据图上的条件预测，提交后比较两种策略。改一个参数，观察原结果和新结果的差别，再换到新情境检验自己的判断。教师可以用「分享题目」把当前条件发给全班，链接从预测开始。
+
+| 课堂问题 | 只改变一个条件 | 重点 |
+| --- | --- | --- |
+| [少走几站，就能更快到达吗？](https://liyunray.github.io/algolens/#/problems/routes?v=9) | 直达用时 | BFS 和 Dijkstra 各自在优化什么 |
+| [单价最高的切法，真的最赚钱吗？](https://liyunray.github.io/algolens/#/problems/cutting?v=7) | 3 米段报价 | 贪心何时忽略了余料，动态规划怎样考虑余料 |
+| [中间亏一天，还值得连续出摊吗？](https://liyunray.github.io/algolens/#/problems/market?v=3) | 第 3 天的亏损 | 分治与动态规划如何处理连续性和并列最优 |
+| [加宽一条管道，流量就会增加吗？](https://liyunray.github.io/algolens/#/problems/pipes?v=3) | 水源一条出边的容量 | 最大流的上界与分层图的作用 |
+
+[课堂活动与参考答案](docs/problem-lab.md) 中提供操作顺序、追问和结论成立的条件。新题答对后会单独记录在当前浏览器，不改变算法小测验的学习进度。
+
 ## 从一个问题开始
 
 **经过的边最少，路线就最短吗？** 打开 [Dijkstra](https://liyunray.github.io/algolens/#/dijkstra)，在「自定义数据」中输入下列三条边。保持 A 为起点、C 为终点。
@@ -61,7 +74,7 @@ npm ci
 npm run dev
 ```
 
-`npm test` 运行算法与界面测试。`npm run check` 还会做类型检查并生成生产构建。`npm run preview` 可在构建后预览静态站点。
+`npm test` 运行算法与界面测试。`npm run check` 还会做类型检查并生成生产构建。`npm run preview` 可在构建后预览静态站点。首次运行浏览器测试前执行 `npx playwright install chromium`，在生产构建完成后执行 `npm run test:browser`。
 
 项目使用 TypeScript、React 和 SVG。构建产物在 `dist/`，无需服务端、数据库、密钥或第三方在线字体。采用相对资源路径和散列路由，以便部署在子目录下。
 

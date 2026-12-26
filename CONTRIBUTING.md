@@ -38,11 +38,22 @@
 
 [图与几何测试](tests/new-lessons.test.ts) 展示了几种独立核对方法。用 Floyd–Warshall 检查起点可达的负环与最短距离，穷举小图的割验证最大流，并在每一步检查容量和流量守恒。几何判定需覆盖交换端点、共线分离、端点接触和退化线段。若添加新的交互控件，同时扩充 [交互测试](tests/interaction.test.tsx)。
 
+## 扩展一个问题实验
+
+先写下学生容易相信、但有条件限制的判断，再选一个能验证判断的可调参数。实现一个 [Problem](src/problems/model.ts)，参考 [通勤选路](src/problems/routes.tsx)，注册到 [问题目录](src/problems/catalog.ts)。可以复用已有算法，也可以引入用于对照的朴素策略。
+
+- `run(value)` 对同一个输入计算两种策略。每个选项都要有针对该思路的反馈。未提交预测时 `diagram(null)` 只给条件，选择策略后图解与结果必须相符。
+- 有正式演示时，用 `replay` 给出算法 id、输入和从 0 开始的步骤索引。尽量从实际记录的事件中找到关键帧，避免依赖固定的演示步数。教学步数不能充当计算量。
+- `explore` 给出可以亲手验证的追问。`transfer` 提供独立的新情境、图、题目和反馈。检查新图的文字说明没有泄露答案。
+- 覆盖参数的完整范围、并列或临界值，使用独立的计算验证结论。加入 [整条学习路径的回归测试](tests/problem-lab.test.tsx) 和必要的 [浏览器检查](e2e/lab.e2e.ts)。确认「分享题目」不带作答，切换策略、回放和后退能还原当前条件。
+
 ## 提交前检查
 
 ```sh
 npm run format
 npm run check
+npx playwright install chromium
+npm run test:browser
 npm run preview
 ```
 
