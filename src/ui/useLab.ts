@@ -1,6 +1,7 @@
 import { useEffect, useReducer, useRef } from 'react'
 import type { Algorithm, Values, Point } from '../core/model'
 import { fragment, openLesson, readSession } from '../core/session'
+import { experimentOrigin, isProblem } from '../problems/catalog'
 
 type State = ReturnType<typeof readSession> & {
   running: boolean
@@ -18,7 +19,13 @@ type Command =
   | { type: 'speed'; speed: number }
 
 function initial(): State {
-  return { ...readSession(location.hash), running: false, speed: 1, sessionId: 0, tab: 0 }
+  return {
+    ...readSession(isProblem(location.hash) ? '' : location.hash),
+    running: false,
+    speed: 1,
+    sessionId: 0,
+    tab: 0,
+  }
 }
 // All controls operate on this single step index. A queued tick belongs to one
 // specific session and position, so it cannot advance a new lesson or a paused one.
@@ -43,6 +50,13 @@ function reduce(s: State, a: Command): State {
     case 'speed':
       return { ...s, speed: a.speed }
   }
+}
+// A link from an experiment carries its return address through scrubbing, but
+// a regular share link contains just this algorithm, its data and the step.
+function replayFragment(s: State) {
+  const hash = fragment(s.algo, s.values, s.index)
+  const back = experimentOrigin(location.hash)
+  return back ? hash + (hash.includes('?') ? '&' : '?') + 'from=' + encodeURIComponent(back) : hash
 }
 export function useLab() {
   const [s, dispatch] = useReducer(reduce, undefined, initial)
@@ -70,16 +84,17 @@ export function useLab() {
     editOrigin.current = null
     const lesson = openLesson(next, values)
     const url = fragment(lesson.algo, lesson.values, 0)
-    const previous = fragment(s.algo, s.values, s.index)
+    const previous = replayFragment(s)
     // A change of dataset is one history entry. Scrubbing never floods history.
-    if (previous !== location.hash) history.replaceState(null, '', previous)
+    if (previous !== location.hash) history.replaceState(history.state, '', previous)
     if (url !== previous) history.pushState(null, '', url)
     dispatch({ type: 'open', lesson: { ...lesson, invalid: false } })
   }
   useEffect(() => {
     function restore() {
       editOrigin.current = null
-      dispatch({ type: 'open', lesson: readSession(location.hash) })
+      if (isProblem(location.hash)) dispatch({ type: 'pause' })
+      else dispatch({ type: 'open', lesson: readSession(location.hash) })
     }
     function hidden() {
       if (document.hidden) dispatch({ type: 'pause' })
@@ -96,5 +111,11 @@ export function useLab() {
     const id = window.setTimeout(() => dispatch({ type: 'tick', sessionId, index }), 1450 / speed)
     return () => window.clearTimeout(id)
   }, [running, speed, index, sessionId])
+  useEffect(() => {
+    if (running || editOrigin.current || isProblem(location.hash) || s.invalid) return
+    const hash = replayFragment(s)
+    if (location.hash !== hash && (location.hash || s.index))
+      history.replaceState(history.state, '', hash)
+  }, [s, running])
   return { ...s, play, pause, jump, setSpeed, setTab, editPoints, openLessonAtStart }
 }

@@ -4,6 +4,14 @@ import type { Algorithm, Values } from './model'
 export function openLesson(algo: Algorithm, values: Values = { data: algo.input.sample }, position = 0) {
   const { steps } = algo.run(values)
   const index = Math.min(steps.length - 1, Math.max(0, Number.isSafeInteger(position) ? position : 0))
+  // The graph parser may replace endpoints after an edit removes a vertex.
+  // Keep explicit choices in sync with the picture, but leave implicit defaults implicit.
+  const scene = steps[index].scene
+  if (scene.kind === 'graph') {
+    values = { ...values }
+    if (values.start !== undefined) values.start = scene.start
+    if (values.goal !== undefined) values.goal = scene.goal
+  }
   return { algo, values, steps, index }
 }
 export function readSession(hash: string) {

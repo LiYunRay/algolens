@@ -1,0 +1,554 @@
+/* Problem-first workspace shares the lesson header and theme. */
+@media (min-width: 901px) and (max-width: 1090px) {
+  .header-content {
+    gap: 24px;
+  }
+  nav {
+    gap: 20px;
+  }
+  .header-tools {
+    gap: 7px;
+  }
+}
+@media (max-width: 745px) {
+  nav {
+    gap: 14px;
+  }
+  .header-content {
+    gap: 14px;
+  }
+}
+@media (max-width: 665px) {
+  nav button {
+    white-space: nowrap;
+  }
+  nav {
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .header-content {
+    gap: 0;
+  }
+}
+@media (max-width: 350px) {
+  nav button {
+    font-size: 12px;
+  }
+}
+.lab-return {
+  font-size: 14px;
+  gap: 6px;
+  margin-top: 12px;
+}
+.lab-switch,
+.lab-heading,
+.lab-caption,
+.lab-value,
+.lab-track,
+.lab-phases,
+.lab-bottom,
+.lab-foot,
+.lab-foot span,
+.lab-hint,
+.lab-value div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.lab-switch {
+  margin: 22px 0;
+  gap: 14px;
+}
+.lab-topic {
+  flex: 1;
+  gap: 12px;
+  justify-content: flex-start;
+  font-weight: 620;
+  background: var(--panel);
+  padding: 15px 19px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  box-shadow: var(--shadow);
+  font-size: 15px;
+  --accent: var(--deep);
+}
+.topic-cutting {
+  --accent: var(--amber);
+}
+.topic-market {
+  --accent: var(--teal);
+}
+.topic-pipes {
+  --accent: #3586d1;
+}
+.lab-topic > svg {
+  color: var(--accent);
+}
+.lab-topic > :last-child {
+  margin-left: auto;
+}
+.lab-topic small {
+  font: 13px var(--mono);
+  color: var(--muted);
+}
+.lab-topic:hover,
+.lab-topic[aria-current] {
+  background: color-mix(in srgb, var(--accent) 7%, var(--panel));
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.lab-heading h1 {
+  text-wrap: balance;
+  font-size: clamp(22px, 2vw, 30px);
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+.lab-context {
+  color: var(--body);
+  line-height: 1.8;
+  margin: 7px 0 19px;
+  font-size: 15px;
+}
+.lab-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(365px, 1fr);
+  gap: 20px;
+  align-items: stretch;
+}
+.lab-workspace > .panel {
+  height: auto;
+}
+.lab-board {
+  scroll-margin-top: 12px;
+}
+.lab-caption {
+  padding: 17px 22px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.lab-switch-hint {
+  margin-right: auto;
+  font-size: 12px;
+}
+@media (max-width: 1120px) {
+  .lab-switch-hint {
+    display: none;
+  }
+}
+.lab-caption b {
+  font-size: 15px;
+  color: var(--ink);
+}
+.lab-diagram {
+  flex: 1;
+  display: grid;
+  align-items: center;
+  background: radial-gradient(var(--grid) 0.95px, transparent 1.1px) center/19px 19px;
+  margin: 8px 0;
+  padding: 0 15px;
+  min-width: 0;
+}
+.lab-diagram svg {
+  width: 100%;
+  height: auto;
+  max-height: clamp(250px, 35vh, 380px);
+  font-family: var(--font);
+}
+.lab-strategies {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 0 20px 16px;
+  gap: 12px;
+}
+.lab-strategies button {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  text-align: left;
+  gap: 4px;
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  --em: var(--deep);
+  --t: var(--tint);
+}
+.lab-strategies button + button {
+  --em: var(--teal);
+  --t: var(--mint);
+}
+.lab-strategies button[aria-pressed='true'],
+.lab-strategies button:hover {
+  border-color: var(--em);
+  background: var(--t);
+}
+.lab-strategies button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 0.5px var(--em);
+}
+.lab-strategies b {
+  color: var(--em);
+  font-size: 17px;
+}
+.lab-strategies small {
+  width: 100%;
+  font-size: 13px;
+  color: var(--body);
+}
+.lab-controls {
+  background: var(--subtle);
+  padding: 16px 24px 19px;
+  border-top: 1px solid var(--border);
+}
+.lab-value label {
+  font-weight: 560;
+}
+.lab-value strong {
+  margin-left: 6px;
+  color: var(--deep);
+  font-variant-numeric: tabular-nums;
+  font-size: 16px;
+}
+.lab-value div {
+  gap: 6px;
+}
+.lab-value button {
+  padding: 5px 11px;
+  font-size: 13px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--body);
+}
+.lab-value button:hover,
+.lab-value button[aria-pressed='true'] {
+  border-color: var(--edge);
+  color: var(--deep);
+  background: var(--soft);
+}
+.lab-track {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 10px;
+}
+.lab-track input[type='range'] {
+  accent-color: var(--purple);
+  flex: 1;
+  min-width: 40px;
+  cursor: pointer;
+  width: 100%;
+  height: 22px;
+  appearance: auto;
+  background: transparent;
+}
+.lab-phases {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-bottom: 1px solid var(--border);
+  padding: 0 14px;
+}
+.lab-phases button {
+  height: 58px;
+  gap: 7px;
+  color: var(--body);
+  font-weight: 580;
+  border-bottom: 3px solid transparent;
+  padding-top: 3px;
+}
+.lab-phases button:disabled {
+  opacity: 1;
+  color: var(--muted);
+}
+.lab-phases span,
+.lab-answers span {
+  display: grid;
+  place-content: center;
+  width: 23px;
+  height: 23px;
+  font-size: 12px;
+  border-radius: 50%;
+  background: var(--faint);
+  flex: none;
+  font-weight: 640;
+}
+.lab-phases button[aria-current] {
+  color: var(--deep);
+  border-color: var(--purple);
+}
+.lab-phases button[aria-current] span,
+.lab-answers input:checked + span {
+  color: white;
+  background: var(--purple);
+}
+.lab-phases button:enabled:hover {
+  color: var(--deep);
+}
+.lab-question {
+  padding: 22px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.lab-question h2,
+.lab-answers legend {
+  font-size: 17px;
+  color: var(--ink);
+  line-height: 1.6;
+  font-weight: 660;
+  padding: 0;
+}
+.lab-question p {
+  line-height: 1.8;
+  color: var(--body);
+}
+.lab-answers {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.lab-answers label {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 13px;
+  margin-top: 13px;
+  position: relative;
+  line-height: 1.6;
+}
+.lab-answers input {
+  position: absolute;
+  opacity: 0;
+}
+.lab-answers label:has(input:focus-visible) {
+  outline: 2px solid var(--purple);
+  outline-offset: 2px;
+}
+.lab-answers label:hover,
+.lab-answers label:has(input:checked) {
+  border-color: var(--edge);
+  background: var(--tint);
+}
+.lab-success {
+  background: var(--mint);
+  color: var(--teal);
+}
+.lab-miss {
+  background: var(--orange-bg);
+  color: var(--amber);
+}
+.lab-answers .lab-miss input:checked + span {
+  background: var(--amber);
+}
+.lab-answers .lab-success input:checked + span {
+  background: var(--teal);
+}
+.lab-reference {
+  background: var(--subtle);
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--body);
+  line-height: 1.85;
+}
+.lab-reference .text-btn {
+  float: right;
+}
+.lab-reference b {
+  color: var(--deep);
+}
+.lab-response {
+  border-radius: 10px;
+  padding: 13px 16px;
+}
+.lab-response p {
+  margin-top: 5px;
+  font-size: 13.5px;
+}
+.lab-hint {
+  justify-content: flex-start;
+  align-items: flex-start;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.lab-hint svg {
+  color: var(--amber);
+  margin-top: 2px;
+}
+.lab-bottom {
+  padding: 0 22px 22px;
+  gap: 6px;
+}
+.lab-bottom .primary {
+  height: 43px;
+}
+.lab-bottom .primary:only-child {
+  width: 100%;
+}
+.lab-foot {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 14px 0 26px;
+  flex-wrap: wrap;
+}
+.lab-foot span {
+  gap: 5px;
+}
+@media (max-width: 1000px) {
+  .lab-strategies {
+    padding: 0 12px 12px;
+    gap: 8px;
+  }
+  .lab-strategies button {
+    padding: 9px 11px;
+  }
+  .lab-value {
+    flex-wrap: wrap;
+  }
+  .lab-topic {
+    padding: 12px;
+    gap: 8px;
+  }
+  .lab-controls {
+    padding: 12px 16px;
+  }
+}
+@media (max-width: 900px) {
+  .lab-workspace {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .lab-topic small {
+    display: none;
+  }
+  .lab-topic {
+    justify-content: center;
+  }
+  .lab-topic > svg:last-child {
+    margin: 0;
+  }
+  .lab-heading h1 {
+    font-size: 22px;
+  }
+  .lab-switch {
+    gap: 8px;
+    margin: 15px 0;
+  }
+  .lab-diagram svg {
+    max-height: 260px;
+  }
+}
+@media (max-width: 665px) {
+  .lab-topic {
+    font-size: 13px;
+    padding: 9px 0;
+    gap: 5px;
+    border-radius: 9px;
+  }
+  .lab-topic svg {
+    width: 16px;
+  }
+  .lab-topic > svg:last-child {
+    display: none;
+  }
+  .lab-topic:has(svg:last-child) span:after {
+    content: ' ✓';
+    color: var(--teal);
+  }
+  .lab-switch {
+    gap: 5px;
+  }
+  .lab-heading h1 {
+    font-size: 19px;
+  }
+  .lab-heading button {
+    padding: 0 8px;
+    font-size: 12px;
+    gap: 5px;
+    height: 32px;
+    flex-shrink: 0;
+  }
+  .lab-context {
+    font-size: 13px;
+    margin: 7px 0 12px;
+  }
+  .lab-caption {
+    padding: 12px 14px 0;
+    font-size: 12px;
+  }
+  .lab-caption b {
+    font-size: 14px;
+  }
+  .lab-diagram {
+    padding: 0 3px;
+  }
+  .lab-value label {
+    font-size: 13px;
+  }
+  .lab-value strong {
+    font-size: 14px;
+  }
+  .lab-value button {
+    font-size: 12px;
+    padding: 5px 8px;
+  }
+  .lab-track {
+    margin-top: 4px;
+  }
+  .lab-question {
+    padding: 14px;
+  }
+  .lab-phases {
+    padding: 0 8px;
+    gap: 3px;
+  }
+  .lab-phases button {
+    font-size: 13px;
+    height: 45px;
+    gap: 4px;
+  }
+  .lab-answers label {
+    margin-top: 9px;
+    padding: 10px 12px;
+  }
+  .lab-answers legend {
+    font-size: 15px;
+  }
+  .lab-bottom {
+    padding: 0 14px 14px;
+    font-size: 13px;
+  }
+  .lab-bottom .primary {
+    padding: 0 10px;
+  }
+  .lab-strategies button {
+    font-size: 13px;
+  }
+  .lab-strategies small {
+    font-size: 12px;
+  }
+  .lab-strategies b {
+    font-size: 14px;
+  }
+  .lab-foot {
+    font-size: 12px;
+  }
+}
+@media (max-width: 465px) {
+  .lab-topic svg {
+    display: none;
+  }
+  .lab-topic {
+    font-size: clamp(11px, 3.3vw, 14px);
+  }
+  .lab-heading h1 {
+    font-size: 18px;
+  }
+  .lab-heading button svg {
+    display: none;
+  }
+}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
+  ArrowLeft,
   Check,
   ChevronDown,
   ChevronRight,
@@ -21,6 +22,8 @@ import { Contribute, Editor, Modal, Paths, Picker } from './ui/Dialogs'
 import { Panel, copy, Variables } from './ui/Panel'
 import { useLab } from './ui/useLab'
 import { Player } from './ui/Player'
+import ProblemLab from './ui/ProblemLab'
+import { experimentOrigin, isProblem, readProblem, problemLink, problems } from './problems/catalog'
 
 type Dialog = 'search' | 'select' | 'edit' | 'paths' | 'guide' | 'shortcuts' | 'share'
 const titles: Record<Dialog, string> = {
@@ -42,7 +45,17 @@ const keys = [
   ['Esc', '关闭弹窗或退出专注模式'],
 ]
 function App() {
+  const [route, setRoute] = useState(() => location.hash)
+  const inLab = isProblem(route)
+  const labTitle = inLab ? readProblem(route).problem.title : null
   const lesson = useLab()
+  const returnToLab = inLab ? null : experimentOrigin(route)
+  function enterLab() {
+    if (inLab) return
+    pause()
+    if (returnToLab && history.state?.labOrigin === returnToLab) history.back()
+    else location.hash = returnToLab ?? problemLink(problems[0])
+  }
   const {
     algo,
     steps,
@@ -80,9 +93,15 @@ function App() {
   }
   function start(next: Algorithm, input?: Values) {
     openLessonAtStart(next, input)
+    setRoute(location.hash)
     close()
   }
   function choose(next: Algorithm) {
+    if (inLab) {
+      close()
+      location.hash = fragment(next, { data: next.input.sample }, 0)
+      return
+    }
     if (next.id === algo.id) {
       close()
       return
@@ -100,10 +119,10 @@ function App() {
     save('learned', list)
     setLearned(list)
   }
-  async function share() {
+  async function share(hash: string) {
     pause()
-    const url = window.location.href.split('#')[0] + fragment(algo, values, index)
-    if (await copy(url)) setMessage('已复制当前步骤的分享链接')
+    const url = window.location.href.split('#')[0] + hash
+    if (await copy(url)) setMessage(inLab ? '题目链接已复制，不含答案' : '已复制当前步骤的分享链接')
     else {
       setLink(url)
       open('share')
@@ -123,10 +142,14 @@ function App() {
     save('night', night)
   }, [night])
   useEffect(() => {
-    document.title = algo.title + ' · AlgoLens 算法实验室'
-  }, [algo])
+    document.title = (labTitle ?? algo.title) + ' · AlgoLens 算法实验室'
+  }, [algo, labTitle])
   useEffect(() => {
-    const onHash = () => {
+    const onHash = (event: HashChangeEvent) => {
+      const origin = experimentOrigin(location.hash)
+      if (origin && event.oldURL && new URL(event.oldURL).hash === origin)
+        history.replaceState({ labOrigin: origin }, '', location.href)
+      setRoute(location.hash)
       close()
       setExpanded(false)
     }
@@ -152,6 +175,8 @@ function App() {
         )
       )
         return
+      if (inLab && e.key !== '/') return
+      if (e.key === ' ' && (e.target as Element)?.closest?.('button, a, [role=button]')) return
       if (e.repeat && [' ', 'f', 'F'].includes(e.key)) {
         e.preventDefault()
         return
@@ -198,8 +223,11 @@ function App() {
             AlgoLens
           </a>
           <nav aria-label="主导航">
-            <button aria-current="page" onClick={() => open('search')}>
+            <button aria-current={inLab ? undefined : 'page'} onClick={() => open('search')}>
               算法目录
+            </button>
+            <button aria-current={inLab ? 'page' : undefined} onClick={enterLab}>
+              问题实验室
             </button>
             <button onClick={() => open('paths')}>学习路径</button>
             <button onClick={() => open('guide')}>贡献指南</button>
@@ -232,131 +260,152 @@ function App() {
           </div>
         </div>
       </header>
-      <main className={'wrapper' + (expanded ? ' expanded' : '')}>
-        <div className="categories" aria-label="算法分类">
-          {categories.map((c) => (
-            <button
-              key={c.id}
-              aria-pressed={c.id === algo.category}
-              onClick={() => switchCategory(c.id)}
-              aria-haspopup="dialog"
-              title={'选择' + c.name + '中的算法'}
-              className={'category ' + c.id}
-            >
-              <span className="category-text">
-                <b>{c.name}</b>
-                <small>
-                  {catalog(c.id).length} 个算法 <ChevronRight size={13} />
-                </small>
-              </span>
-              <Illustration type={c.id} />
+      {inLab ? (
+        <ProblemLab key={route} hash={route} share={share} />
+      ) : (
+        <main className={'wrapper' + (expanded ? ' expanded' : '')}>
+          {returnToLab && !expanded && (
+            <button className="text-btn lab-return" onClick={enterLab}>
+              <ArrowLeft size={16} />
+              返回问题实验室
             </button>
-          ))}
-        </div>
-        <div className="lesson-heading">
-          <div className="lesson-id">
-            <h1>
-              <button title="切换算法" onClick={() => switchCategory(algo.category)}>
-                {algo.title}
-                <ChevronDown size={22} strokeWidth={2.4} />
-              </button>
-            </h1>
-            <span className={'level l' + algo.difficulty}>{algo.difficulty}</span>
-            <span className="cost" title="时间复杂度">
-              <Clock3 size={15} />
-              {algo.time}
-            </span>
-          </div>
-          <div className="actions">
-            <button className="btn edit" onClick={() => open('edit')}>
-              <SlidersHorizontal size={16} />
-              自定义数据
-            </button>
-            <button
-              className="btn"
-              onClick={() => start(algo, { ...values, data: algo.input.random() })}
-            >
-              <Shuffle size={16} />
-              随机生成
-            </button>
-            <button className="btn share" onClick={share} title="分享当前步骤" aria-label="分享当前步骤">
-              <Share2 size={16} />
-              <span>分享</span>
-            </button>
-          </div>
-        </div>
-        <div className="workspace">
-          <Player
-            key={algo.category === 'graph' ? 'graph-' + values.data : 'player-' + sessionId}
-            scene={step.scene}
-            running={running}
-            onToggle={play}
-            position={index}
-            total={total}
-            speed={speed}
-            onSpeed={setSpeed}
-            jump={jump}
-            label={algo.english}
-            data={values.data}
-            inputSpec={algo.input}
-            alternative={algo.alternative}
-            switchMethod={(id) => choose(getAlgorithm(id))}
-            chooseExample={(data) => start(algo, { data })}
-            editPoints={editPoints}
-            endpoints={(startAt, goal) => start(algo, { ...values, start: startAt, goal })}
-            expanded={expanded}
-            expand={() => setExpanded((v) => !v)}
-            pause={pause}
-          />
-          {expanded ? (
-            <section className="focus-description">
-              <b>{step.title}</b> {step.note.replace(/[【】]/g, '')}{' '}
-              <div className="portrait-table">
-                <Variables step={step} />
-              </div>
-              <button className="icon-btn" aria-label="退出专注" onClick={() => setExpanded(false)}>
-                <X size={17} />
-              </button>
-            </section>
-          ) : (
-            <Panel
-              key={'panel-' + sessionId}
-              algo={algo}
-              step={step}
-              index={index}
-              tab={tab}
-              setTab={setTab}
-              notify={setMessage}
-              done={markLearned}
-            />
           )}
-        </div>
-        <footer>
-          <div>
-            <button onClick={() => open('shortcuts')}>
-              <Keyboard size={17} />
-              快捷键
-            </button>
-            <span>
-              <kbd>Space</kbd>播放 / 暂停
-            </span>
-            <span>
-              <kbd>←</kbd>
-              <kbd>→</kbd>单步
-            </span>
+          <div className="categories" aria-label="算法分类">
+            {categories.map((c) => (
+              <button
+                key={c.id}
+                aria-pressed={c.id === algo.category}
+                onClick={() => switchCategory(c.id)}
+                aria-haspopup="dialog"
+                title={'选择' + c.name + '中的算法'}
+                className={'category ' + c.id}
+              >
+                <span className="category-text">
+                  <b>{c.name}</b>
+                  <small>
+                    {catalog(c.id).length} 个算法 <ChevronRight size={13} />
+                  </small>
+                </span>
+                <Illustration type={c.id} />
+              </button>
+            ))}
           </div>
-          <button onClick={() => open('paths')}>
-            学习进度{' '}
-            <b>
-              {learned.filter((id) => all.some((a) => a.id === id)).length} / {all.length}
-            </b>
-            <ChevronRight size={14} />
-          </button>
-        </footer>
-      </main>
+          <div className="lesson-heading">
+            <div className="lesson-id">
+              <h1>
+                <button title="切换算法" onClick={() => switchCategory(algo.category)}>
+                  {algo.title}
+                  <ChevronDown size={22} strokeWidth={2.4} />
+                </button>
+              </h1>
+              <span className={'level l' + algo.difficulty}>{algo.difficulty}</span>
+              <span className="cost" title="时间复杂度">
+                <Clock3 size={15} />
+                {algo.time}
+              </span>
+            </div>
+            <div className="actions">
+              <button className="btn edit" onClick={() => open('edit')}>
+                <SlidersHorizontal size={16} />
+                自定义数据
+              </button>
+              <button
+                className="btn"
+                onClick={() => start(algo, { ...values, data: algo.input.random() })}
+              >
+                <Shuffle size={16} />
+                随机生成
+              </button>
+              <button
+                className="btn share"
+                onClick={() => share(fragment(algo, values, index))}
+                title="分享当前步骤"
+                aria-label="分享当前步骤"
+              >
+                <Share2 size={16} />
+                <span>分享</span>
+              </button>
+            </div>
+          </div>
+          <div className="workspace">
+            <Player
+              key={algo.category === 'graph' ? 'graph-' + values.data : 'player-' + sessionId}
+              scene={step.scene}
+              running={running}
+              onToggle={play}
+              position={index}
+              total={total}
+              speed={speed}
+              onSpeed={setSpeed}
+              jump={jump}
+              label={algo.english}
+              data={values.data}
+              inputSpec={algo.input}
+              alternative={algo.alternative}
+              switchMethod={(id) => choose(getAlgorithm(id))}
+              chooseExample={(data) => start(algo, { data })}
+              editPoints={editPoints}
+              endpoints={(startAt, goal) => start(algo, { ...values, start: startAt, goal })}
+              expanded={expanded}
+              expand={() => setExpanded((v) => !v)}
+              pause={pause}
+            />
+            {expanded ? (
+              <section className="focus-description">
+                <b>{step.title}</b> {step.note.replace(/[【】]/g, '')}{' '}
+                <div className="portrait-table">
+                  <Variables step={step} />
+                </div>
+                <button className="icon-btn" aria-label="退出专注" onClick={() => setExpanded(false)}>
+                  <X size={17} />
+                </button>
+              </section>
+            ) : (
+              <Panel
+                key={'panel-' + sessionId}
+                algo={algo}
+                step={step}
+                index={index}
+                tab={tab}
+                setTab={setTab}
+                notify={setMessage}
+                done={markLearned}
+              />
+            )}
+          </div>
+          <footer>
+            <div>
+              <button onClick={() => open('shortcuts')}>
+                <Keyboard size={17} />
+                快捷键
+              </button>
+              <span>
+                <kbd>Space</kbd>播放 / 暂停
+              </span>
+              <span>
+                <kbd>←</kbd>
+                <kbd>→</kbd>单步
+              </span>
+            </div>
+            <button onClick={() => open('paths')}>
+              学习进度{' '}
+              <b>
+                {learned.filter((id) => all.some((a) => a.id === id)).length} / {all.length}
+              </b>
+              <ChevronRight size={14} />
+            </button>
+          </footer>
+        </main>
+      )}
       {dialog && (
         <Modal
-          title={dialog === 'select' ? category.name : titles[dialog]}
+          title={
+            dialog === 'select'
+              ? category.name
+              : dialog === 'share' && inLab
+                ? '分享题目'
+                : titles[dialog]
+          }
           close={close}
           wide={dialog === 'paths'}
         >
@@ -384,7 +433,9 @@ function App() {
           )}
           {dialog === 'share' && (
             <label>
-              复制下方链接即可分享当前输入和步骤。
+              {inLab
+                ? '复制下方链接分享题目和当前条件，不含答案。'
+                : '复制下方链接即可分享当前输入和步骤。'}
               <input className="url" readOnly value={link} onFocus={(e) => e.target.select()} />
             </label>
           )}
