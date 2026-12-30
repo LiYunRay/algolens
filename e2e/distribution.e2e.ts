@@ -63,10 +63,13 @@ test('all three studies fit narrow screens and allow row and sample selection', 
     ]) {
       await page.getByRole('link', { name, exact: true }).click()
       await button(page, size).click()
-      const select = button(page, new RegExp('^' + row))
+      const select = page
+        .getByRole('group', { name: '选择数据分布' })
+        .getByRole('button', { name: new RegExp('^' + row + '，') })
       await select.click()
       await expect(select).toHaveAttribute('aria-pressed', 'true')
-      await expect(page.getByRole('heading', { name: row, exact: true })).toBeVisible()
+      await button(page, row + ' · 查看样本').click()
+      await expect(page.getByRole('heading', { name: row, exact: true })).toBeInViewport()
       await button(page, '下一个样本').click()
       await expect(page.getByText('样本 2 / 10')).toBeVisible()
       await expect(page.getByRole('table')).toBeVisible()
