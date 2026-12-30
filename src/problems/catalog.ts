@@ -1,3 +1,4 @@
+import { benchLink, isBench, readBench } from './bench'
 import routes from './routes'
 import cutting from './cutting'
 import market from './market'
@@ -12,6 +13,7 @@ export const isProblem = (hash: string) => /^#\/problems(?:[/?]|$)/.test(hash)
 export function experimentOrigin(hash: string) {
   const from = new URLSearchParams(hash.split('?')[1]).get('from')
   if (!from || !isProblem(from)) return null
+  if (isBench(from)) return benchLink(readBench(from))
   const { problem, value, phase, selected } = readProblem(from)
   return problemLink(problem, value, phase, selected)
 }

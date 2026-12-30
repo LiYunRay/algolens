@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   ArrowLeft,
   Check,
@@ -23,7 +23,9 @@ import { Panel, copy, Variables } from './ui/Panel'
 import { useLab } from './ui/useLab'
 import { Player } from './ui/Player'
 import ProblemLab from './ui/ProblemLab'
-import { experimentOrigin, isProblem, readProblem, problemLink, problems } from './problems/catalog'
+import { experimentOrigin, isProblem, readProblem } from './problems/catalog'
+import { benchPath, isBench, readBench } from './problems/bench'
+import DistributionLab from './ui/DistributionLab'
 
 type Dialog = 'search' | 'select' | 'edit' | 'paths' | 'guide' | 'shortcuts' | 'share'
 const titles: Record<Dialog, string> = {
@@ -45,16 +47,22 @@ const keys = [
   ['Esc', '关闭弹窗或退出专注模式'],
 ]
 function App() {
+  const scrollTarget = useRef<string | null>(null)
   const [route, setRoute] = useState(() => location.hash)
   const inLab = isProblem(route)
-  const labTitle = inLab ? readProblem(route).problem.title : null
+  const inBench = isBench(route)
+  const labTitle = inBench
+    ? readBench(route).study.title
+    : inLab
+      ? readProblem(route).problem.title
+      : null
   const lesson = useLab()
   const returnToLab = inLab ? null : experimentOrigin(route)
   function enterLab() {
     if (inLab) return
     pause()
     if (returnToLab && history.state?.labOrigin === returnToLab) history.back()
-    else location.hash = returnToLab ?? problemLink(problems[0])
+    else location.hash = returnToLab ?? benchPath
   }
   const {
     algo,
@@ -122,7 +130,14 @@ function App() {
   async function share(hash: string) {
     pause()
     const url = window.location.href.split('#')[0] + hash
-    if (await copy(url)) setMessage(inLab ? '题目链接已复制，不含答案' : '已复制当前步骤的分享链接')
+    if (await copy(url))
+      setMessage(
+        inBench
+          ? '已复制实验链接，包含本批数据和当前样本'
+          : inLab
+            ? '题目链接已复制，不含答案'
+            : '已复制当前步骤的分享链接',
+      )
     else {
       setLink(url)
       open('share')
@@ -144,11 +159,20 @@ function App() {
   useEffect(() => {
     document.title = (labTitle ?? algo.title) + ' · AlgoLens 算法实验室'
   }, [algo, labTitle])
+  useLayoutEffect(() => {
+    if (scrollTarget.current) {
+      document.querySelector(scrollTarget.current)?.scrollIntoView?.({ block: 'start' })
+      scrollTarget.current = null
+    }
+  }, [route])
   useEffect(() => {
     const onHash = (event: HashChangeEvent) => {
       const origin = experimentOrigin(location.hash)
-      if (origin && event.oldURL && new URL(event.oldURL).hash === origin)
-        history.replaceState({ labOrigin: origin }, '', location.href)
+      const previous = event.oldURL ? new URL(event.oldURL).hash : ''
+      if (origin && previous === origin) scrollTarget.current = '.lab-return'
+      else if (isBench(location.hash) && experimentOrigin(previous) === location.hash)
+        scrollTarget.current = '#sample'
+      if (origin && previous === origin) history.replaceState({ labOrigin: origin }, '', location.href)
       setRoute(location.hash)
       close()
       setExpanded(false)
@@ -260,7 +284,9 @@ function App() {
           </div>
         </div>
       </header>
-      {inLab ? (
+      {inBench ? (
+        <DistributionLab key={route} hash={route} share={share} />
+      ) : inLab ? (
         <ProblemLab key={route} hash={route} share={share} />
       ) : (
         <main className={'wrapper' + (expanded ? ' expanded' : '')}>
@@ -403,7 +429,9 @@ function App() {
             dialog === 'select'
               ? category.name
               : dialog === 'share' && inLab
-                ? '分享题目'
+                ? inBench
+                  ? '分享实验'
+                  : '分享题目'
                 : titles[dialog]
           }
           close={close}
@@ -433,9 +461,11 @@ function App() {
           )}
           {dialog === 'share' && (
             <label>
-              {inLab
-                ? '复制下方链接分享题目和当前条件，不含答案。'
-                : '复制下方链接即可分享当前输入和步骤。'}
+              {inBench
+                ? '复制链接可复现当前实验、批次和样本。'
+                : inLab
+                  ? '复制下方链接分享题目和当前条件，不含答案。'
+                  : '复制下方链接即可分享当前输入和步骤。'}
               <input className="url" readOnly value={link} onFocus={(e) => e.target.select()} />
             </label>
           )}

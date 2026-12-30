@@ -17,7 +17,8 @@ type SortContext = {
 }
 
 function sort(lesson: Omit<Lesson, 'category'>, algorithm: (ctx: SortContext) => void) {
-  return defineAlgorithm({ ...lesson, category: 'sort' }, arraySpec, (a) => {
+  // Batch experiments execute the same algorithm and counters without storing animation frames.
+  function execute(a: number[], record: boolean) {
     const steps: Step[] = [],
       done = new Set<number>()
     let comparisons = 0,
@@ -31,6 +32,7 @@ function sort(lesson: Omit<Lesson, 'category'>, algorithm: (ctx: SortContext) =>
       mark: number[] = [],
       aux?: (number | null)[],
     ) {
+      if (!record) return
       const colors: Tone[] = indices(a.length).map((i) =>
         hot.includes(i) ? 'hot' : mark.includes(i) ? 'mark' : done.has(i) ? 'done' : 'base',
       )
@@ -71,8 +73,15 @@ function sort(lesson: Omit<Lesson, 'category'>, algorithm: (ctx: SortContext) =>
       '排序完成',
       `数组已经按升序排列。共比较了 【${comparisons}】 次，写入原数组 【${writes}】 次。`,
     )
-    return { steps, answer: a }
-  })
+    return { steps, answer: a, comparisons, writes }
+  }
+  return {
+    ...defineAlgorithm({ ...lesson, category: 'sort' }, arraySpec, (a) => {
+      const { steps, answer } = execute(a, true)
+      return { steps, answer }
+    }),
+    measure: (data: string) => execute(arraySpec.parse({ data }), false),
+  }
 }
 const bubble = sort(
   {

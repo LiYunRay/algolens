@@ -6,4 +6,5 @@ import './ui/dialogs.css'
 import './ui/lessons.css'
 import './ui/classics.css'
 import './ui/problem-lab.css'
+import './ui/distribution.css'
 createRoot(document.getElementById('root')!).render(<App />)

@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
+  ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   BusFront,
@@ -15,6 +16,7 @@ import {
 import { getAlgorithm } from '../core/catalog'
 import { fragment, load, save } from '../core/session'
 import { isProblem, problemLink, problems, readProblem, type Phase } from '../problems/catalog'
+import { benchPath } from '../problems/bench'
 import type { Question, Strategy } from '../problems/model'
 
 const icons = { routes: BusFront, cutting: Scissors, market: Store, pipes: Droplets }
@@ -152,6 +154,9 @@ export default function ProblemLab({ hash, share }: { hash: string; share: (hash
 
   return (
     <main className="wrapper problem-lab">
+      <a className="text-btn lab-return" href={benchPath}>
+        <ArrowLeft size={16} /> 分布实验
+      </a>
       <div className="lab-switch" aria-label="问题实验">
         {problems.map((item, i) => {
           const Icon = icons[item.id as keyof typeof icons] ?? Lightbulb

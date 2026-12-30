@@ -7,6 +7,7 @@ test('ask first, remember the original condition, replay and return, then transf
     page.getByRole('button', { name, exact: typeof name === 'string' })
   await page.goto('/')
   await button('问题实验室').click()
+  await page.getByRole('link', { name: '单题练习' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toContainText('少走几站')
   await expect(page.getByRole('link', { name: /回放/ })).toHaveCount(0)
   await expect(button('验证预测')).toBeDisabled()

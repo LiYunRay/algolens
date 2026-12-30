@@ -38,7 +38,16 @@
 
 [图与几何测试](tests/new-lessons.test.ts) 展示了几种独立核对方法。用 Floyd–Warshall 检查起点可达的负环与最短距离，穷举小图的割验证最大流，并在每一步检查容量和流量守恒。几何判定需覆盖交换端点、共线分离、端点接触和退化线段。若添加新的交互控件，同时扩充 [交互测试](tests/interaction.test.tsx)。
 
-## 扩展一个问题实验
+## 添加分布实验
+
+参考[订单排序](src/problems/bench/sorting.ts)，实现 [Study](src/problems/bench/model.ts)。先确定要改变的分布、要固定的条件和可解释的成本单位。每个实验至少需要两种分布和两种方法。
+
+1. 用 `sample(size, group, seed)` 生成课程可解析的输入。使用[共享随机函数](src/problems/bench/random.ts)，同批同号的各组共用种子。保持生成器与分布标识稳定，已有分享链接依赖它们。
+2. 让 `measure(data)` 把同一份输入交给各算法并核对结果。按方法、指标顺序返回整数计数矩阵。复用课程逻辑，写清未计入的开销。方法 id 对应回放课程，只有基线没有回放时设置 `replay: false` 并在界面解释基线。
+3. 在[实验目录](src/problems/bench/index.ts)登记实验，在[界面](src/ui/DistributionLab.tsx)的 `layouts` 添加图标、规模单位、输入预览。用 `discuss` 引导学生提出可用下一次操作检验的判断。
+4. 核对多组种子、边界规模、同输入同答案与回放计数。参考[批次测试](tests/bench-batch.test.ts)、[分享及回放测试](tests/distribution-lab.test.tsx)与[浏览器测试](e2e/distribution.e2e.ts)。
+
+## 扩展单题练习
 
 先写下学生容易相信、但有条件限制的判断，再选一个能验证判断的可调参数。实现一个 [Problem](src/problems/model.ts)，参考 [通勤选路](src/problems/routes.tsx)，注册到 [问题目录](src/problems/catalog.ts)。可以复用已有算法，也可以引入用于对照的朴素策略。
 
